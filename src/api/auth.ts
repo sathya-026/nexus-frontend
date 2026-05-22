@@ -1,0 +1,11 @@
+// src/api/auth.ts
+import { api } from "./axios";
+import type { AuthResponse } from "../types";
+
+export const authApi = {
+  register: (data: { organizationName: string; email: string; password: string }) =>
+    api.post<AuthResponse>("/auth/register", data).then((r) => r.data),
+
+  login: (data: { email: string; password: string }) =>
+    api.post<AuthResponse>("/auth/login", data).then((r) => r.data),
+};

@@ -1,0 +1,322 @@
+// src/pages/analytics/Analytics.tsx
+import { useState } from "react";
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid,
+  Tooltip, ResponsiveContainer, BarChart, Bar,
+} from "recharts";
+import { useAgents }           from "../../hooks/useAgents";
+import { useAnalyticsSummary } from "../../hooks/useAnalytics";
+import type { DailyVolume }    from "../../types";
+
+// ── Constants ───────────────────────────────────────────────────────────────
+
+const RANGES = [
+  { label: "7 days",  value: 7   },
+  { label: "30 days", value: 30  },
+  { label: "90 days", value: 90  },
+];
+
+// ── Sub-components ──────────────────────────────────────────────────────────
+
+function StatCard({
+  label,
+  value,
+  sub,
+  accent = false,
+}: {
+  label:   string;
+  value:   string | number;
+  sub?:    string;
+  accent?: boolean;
+}) {
+  return (
+    <div className="bg-surface-raised border border-surface-border rounded-xl p-5">
+      <p className="text-white/30 text-xs uppercase tracking-wider font-medium mb-2">
+        {label}
+      </p>
+      <p className={`text-2xl font-light ${accent ? "text-amber-400" : "text-white"}`}>
+        {value}
+      </p>
+      {sub && <p className="text-white/25 text-xs mt-1">{sub}</p>}
+    </div>
+  );
+}
+
+const CustomTooltip = ({
+  active, payload, label,
+}: {
+  active?: boolean;
+  payload?: any[];
+  label?: string;
+}) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="bg-[#131320] border border-surface-border rounded-lg px-3 py-2.5
+                    text-xs shadow-xl">
+      <p className="text-white/40 mb-1.5">{label}</p>
+      {payload.map((p) => (
+        <p key={p.name} style={{ color: p.color }}>
+          {p.name}: <span className="text-white">{p.value?.toLocaleString()}</span>
+        </p>
+      ))}
+    </div>
+  );
+};
+
+function SkeletonChart() {
+  return (
+    <div className="bg-surface-raised border border-surface-border rounded-xl p-5
+                    animate-pulse h-64" />
+  );
+}
+
+function SkeletonStat() {
+  return (
+    <div className="bg-surface-raised border border-surface-border rounded-xl p-5
+                    animate-pulse space-y-2">
+      <div className="h-3 bg-white/5 rounded w-24" />
+      <div className="h-7 bg-white/5 rounded w-16" />
+    </div>
+  );
+}
+
+function EmptyChart({ message }: { message: string }) {
+  return (
+    <div className="flex items-center justify-center h-48 text-white/20 text-sm">
+      {message}
+    </div>
+  );
+}
+
+// ── Formatters ──────────────────────────────────────────────────────────────
+
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-GB", { month: "short", day: "numeric" });
+}
+
+function fmtTokens(n: number) {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000)     return `${(n / 1_000).toFixed(1)}k`;
+  return String(n);
+}
+
+function fmtPct(n: number) {
+  return `${(n * 100).toFixed(1)}%`;
+}
+
+function fmtMs(n: number) {
+  return n >= 1000 ? `${(n / 1000).toFixed(1)}s` : `${Math.round(n)}ms`;
+}
+
+// ── Page ────────────────────────────────────────────────────────────────────
+
+export function Analytics() {
+  const { data: agents = [], isLoading: agentsLoading } = useAgents();
+  const [agentId, setAgentId] = useState<string>("");
+  const [days, setDays]       = useState(30);
+
+  // Default to first agent once loaded
+  const resolvedAgentId = agentId || agents[0]?.id || "";
+
+  const {
+    data: summary,
+    isLoading: summaryLoading,
+    isError,
+  } = useAnalyticsSummary(resolvedAgentId, days);
+
+  const isLoading = agentsLoading || summaryLoading;
+
+  const chartData: DailyVolume[] = (summary?.dailyVolume ?? []).map((d) => ({
+    ...d,
+    date: fmtDate(d.date),
+  }));
+
+  return (
+    <div className="p-8">
+
+      {/* ── Page header ───────────────────────────────────────── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 className="text-white font-medium text-xl">Analytics</h1>
+          <p className="text-white/30 text-sm mt-0.5">
+            Conversation volume, token usage, and retrieval performance.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Agent picker */}
+          <select
+            value={resolvedAgentId}
+            onChange={(e) => setAgentId(e.target.value)}
+            className="bg-surface-raised border border-surface-border text-white/60
+                       text-sm rounded-lg px-3 py-2 focus:outline-none
+                       focus:border-amber-400/40 transition-colors cursor-pointer"
+          >
+            {agents.map((a) => (
+              <option key={a.id} value={a.id}>{a.name}</option>
+            ))}
+          </select>
+
+          {/* Range picker */}
+          <div className="flex items-center bg-surface-raised border border-surface-border
+                          rounded-lg overflow-hidden">
+            {RANGES.map((r) => (
+              <button
+                key={r.value}
+                onClick={() => setDays(r.value)}
+                className={`px-3 py-2 text-xs transition-colors ${
+                  days === r.value
+                    ? "bg-amber-500/15 text-amber-400"
+                    : "text-white/30 hover:text-white/55"
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {isError && (
+        <div className="mb-6 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20
+                        text-red-400 text-sm">
+          Failed to load analytics. Please try again.
+        </div>
+      )}
+
+      {/* ── Stat cards ────────────────────────────────────────── */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
+        {isLoading ? (
+          [...Array(6)].map((_, i) => <SkeletonStat key={i} />)
+        ) : summary ? (
+          <>
+            <StatCard
+              label="Conversations"
+              value={summary.totalConversations.toLocaleString()}
+            />
+            <StatCard
+              label="Messages"
+              value={summary.totalMessages.toLocaleString()}
+            />
+            <StatCard
+              label="Tokens used"
+              value={fmtTokens(summary.totalTokens)}
+              accent
+            />
+            <StatCard
+              label="RAG hit rate"
+              value={fmtPct(summary.ragHitRate)}
+              sub="Queries with context"
+            />
+            <StatCard
+              label="Tool failures"
+              value={fmtPct(summary.toolFailureRate)}
+              sub="Of all tool calls"
+            />
+            <StatCard
+              label="Avg latency"
+              value={fmtMs(summary.avgLatencyMs)}
+              sub="Per assistant turn"
+            />
+          </>
+        ) : null}
+      </div>
+
+      {/* ── Charts ────────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+        {/* Conversation volume */}
+        <div className="bg-surface-raised border border-surface-border rounded-xl p-5">
+          <h2 className="text-white/60 text-xs font-medium uppercase tracking-wider mb-5">
+            Conversation volume
+          </h2>
+          {isLoading ? (
+            <SkeletonChart />
+          ) : chartData.length === 0 ? (
+            <EmptyChart message="No data for this period" />
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="convGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%"  stopColor="#f59e0b" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}    />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                <XAxis
+                  dataKey="date"
+                  tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                  interval="preserveStartEnd"
+                />
+                <YAxis
+                  tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                  allowDecimals={false}
+                />
+                <Tooltip content={<CustomTooltip />} />
+                <Area
+                  type="monotone"
+                  dataKey="conversations"
+                  name="Conversations"
+                  stroke="#f59e0b"
+                  strokeWidth={1.5}
+                  fill="url(#convGrad)"
+                  dot={false}
+                  activeDot={{ r: 3, fill: "#f59e0b" }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+        {/* Daily token usage */}
+        <div className="bg-surface-raised border border-surface-border rounded-xl p-5">
+          <h2 className="text-white/60 text-xs font-medium uppercase tracking-wider mb-5">
+            Daily token usage
+          </h2>
+          {isLoading ? (
+            <SkeletonChart />
+          ) : chartData.length === 0 ? (
+            <EmptyChart message="No data for this period" />
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={chartData} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                <XAxis
+                  dataKey="date"
+                  tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                  interval="preserveStartEnd"
+                />
+                <YAxis
+                  tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => fmtTokens(v)}
+                />
+                <Tooltip
+                  content={<CustomTooltip />}
+                  formatter={(v: number) => [fmtTokens(v), "Tokens"]}
+                />
+                <Bar
+                  dataKey="tokens"
+                  name="Tokens"
+                  fill="rgba(245,158,11,0.25)"
+                  stroke="#f59e0b"
+                  strokeWidth={1}
+                  radius={[3, 3, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+      </div>
+    </div>
+  );
+}

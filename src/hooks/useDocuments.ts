@@ -1,0 +1,28 @@
+// src/hooks/useDocuments.ts
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { documentsApi } from "../api/document";
+
+export const docKeys = {
+  list: (agentId: string) => ["documents", agentId] as const,
+};
+
+export function useDocuments(agentId: string) {
+  return useQuery({
+    queryKey: docKeys.list(agentId),
+    queryFn:  () => documentsApi.list(agentId),
+    // Keep polling while any document is still processing
+    refetchInterval: (query) => {
+      const docs = query.state.data;
+      const processing = docs?.some((d) => ["pending", "indexing"].includes(d.status));
+      return processing ? 3000 : false;
+    },
+  });
+}
+
+export function useDeleteDocument(agentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (documentId: string) => documentsApi.delete(agentId, documentId),
+    onSuccess:  () => qc.invalidateQueries({ queryKey: docKeys.list(agentId) }),
+  });
+}
