@@ -44,23 +44,29 @@ export function KnowledgeBase() {
 
     for (const file of Array.from(files)) {
       try {
+        const fileType = file.type ?? "application/octet-stream";
         // 1. Request presigned URL from NestJS
         const { uploadUrl, documentId } = await documentsApi.getUploadUrl(
           agent.id,
           {
-            name: file.name,
-            fileType: file.name.split(".").pop() ?? "txt",
+            fileName: file.name,
+            fileType,
           },
         );
 
         // 2. PUT file directly to S3 — backend never sees the bytes
-        await axios.put(uploadUrl, file, {
-          headers: { "Content-Type": file.type || "application/octet-stream" },
+        const res = await fetch(uploadUrl, {
+          method: "PUT",
+          headers: { "Content-Type": fileType },
+          body: file,
         });
+        console.log(await res.json());
+        if (!res.ok) throw new Error(`S3 upload failed: ${res.status}`);
 
         // 3. Confirm upload → NestJS calls FastAPI /indexing/index
         await documentsApi.confirmUpload(agent.id, documentId);
-      } catch {
+      } catch(err) {
+        console.log(err);
         setUploadErr(`Failed to upload ${file.name}.`);
       }
     }

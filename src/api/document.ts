@@ -6,7 +6,7 @@ export const documentsApi = {
   list: (agentId: string) =>
     api.get<Document[]>(`/agents/${agentId}/documents`).then((r) => r.data),
 
-  getUploadUrl: (agentId: string, data: { name: string; fileType: string }) =>
+  getUploadUrl: (agentId: string, data: { fileName: string; fileType: string }) =>
     api.post<{ uploadUrl: string; documentId: string }>(
       `/agents/${agentId}/documents/upload-url`, data
     ).then((r) => r.data),
