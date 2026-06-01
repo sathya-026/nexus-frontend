@@ -15,6 +15,7 @@ import { KnowledgeBase } from "./pages/agents/tabs/KnowledgeBase";
 import { Settings } from "./pages/agents/tabs/Settings";
 import { ToolBuilder } from "./pages/agents/tabs/ToolBuilder";
 import { Analytics }       from "./pages/analytics/Analytics";
+import { TestPanel } from "./pages/agents/tabs/TestPanel";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -48,6 +49,7 @@ export default function App() {
                 */}
                 <Route path="/agents/:id" element={<AgentDetail />}>
                   <Route index element={<Navigate to="knowledge" replace />} />
+                  <Route path="test" element={<TestPanel />} />
                   <Route path="knowledge" element={<KnowledgeBase />} />
                   <Route path="tools" element={<ToolBuilder />} />
                   <Route path="embed" element={<EmbedCode />} />
