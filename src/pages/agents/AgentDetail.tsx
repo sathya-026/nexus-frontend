@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
 import { useAgent } from "../../hooks/useAgents";
 
 const TABS = [
+  {to: "test",      label: "Test panel",     icon: "ti-message-circle" },
   { to: "knowledge", label: "Knowledge base", icon: "ti-files"    },
   { to: "tools",     label: "Tools",          icon: "ti-plug"      },
   { to: "embed",     label: "Embed",          icon: "ti-code"      },

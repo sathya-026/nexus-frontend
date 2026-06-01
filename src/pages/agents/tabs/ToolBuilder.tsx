@@ -1,9 +1,9 @@
 // src/pages/agents/tabs/ToolBuilder.tsx
-import { useState }        from "react";
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useForm, useFieldArray } from "react-hook-form";
-import { zodResolver }     from "@hookform/resolvers/zod";
-import { z }               from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import type { Agent, Tool } from "../../../types";
 import {
   useTools, useCreateTool, useUpdateTool, useDeleteTool,
@@ -22,12 +22,13 @@ const schema = z.object({
   description: z
     .string()
     .min(10, "At least 10 characters — the LLM reads this to decide when to call the tool"),
-  httpMethod:      z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]),
-  endpointUrl:     z.string().url("Enter a valid URL"),
-  headers:         z.array(z.object({ key: z.string().min(1), value: z.string().min(1) })),
+  httpMethod: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]),
+  endpointUrl: z.string().url("Enter a valid URL"),
+  headers: z.array(z.object({ key: z.string().min(1), value: z.string().min(1) })),
   parametersSchema: z.string().refine((v) => {
     try { JSON.parse(v); return true; } catch { return false; }
   }, "Must be valid JSON"),
+  isActive: z.boolean(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -43,7 +44,7 @@ const ic = (err: boolean) =>
   `w-full bg-[#0c0c18] border rounded-lg px-3 py-2 text-sm text-white
    placeholder-white/15 focus:outline-none focus:ring-1 transition-colors
    ${err ? "border-red-500/40 focus:ring-red-500/20"
-         : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"}`;
+    : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"}`;
 
 function FLabel({ children }: { children: React.ReactNode }) {
   return <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">{children}</label>;
@@ -61,7 +62,7 @@ function ToolForm({
 }: {
   agentId: string;
   editing: Tool | null;
-  onDone:  () => void;
+  onDone: () => void;
 }) {
   const createTool = useCreateTool(agentId);
   const updateTool = useUpdateTool(agentId);
@@ -73,34 +74,37 @@ function ToolForm({
     resolver: zodResolver(schema),
     defaultValues: editing
       ? {
-          name:             editing.name,
-          description:      editing.description,
-          httpMethod:       editing.httpMethod,
-          endpointUrl:      editing.endpointUrl,
-          headers:          Object.entries(editing.parametersSchema ?? {}).map(([key, value]) => ({ key, value: String(value) })),
-          parametersSchema: JSON.stringify(editing.parametersSchema, null, 2),
-        }
+        name: editing.name,
+        description: editing.description,
+        httpMethod: editing.httpMethod,
+        endpointUrl: editing.endpointUrl,
+        headers: [],
+        parametersSchema: JSON.stringify(editing.parametersSchema, null, 2),
+        isActive: editing.isActive,
+      }
       : {
-          httpMethod:       "POST",
-          headers:          [],
-          parametersSchema: DEFAULT_PARAMS,
-        },
+        httpMethod: "POST",
+        headers: [],
+        parametersSchema: DEFAULT_PARAMS,
+        isActive: true,
+      },
   });
 
   const { fields, append, remove } = useFieldArray({ control, name: "headers" });
 
   const onSubmit = async (data: FormValues) => {
-    const payload = {
-      name:             data.name,
-      description:      data.description,
-      httpMethod:       data.httpMethod,
-      endpointUrl:      data.endpointUrl,
-      headers:          Object.fromEntries(data.headers.map((h) => [h.key, h.value])),
+    let payload = {
+      name: data.name,
+      description: data.description,
+      httpMethod: data.httpMethod,
+      endpointUrl: data.endpointUrl,
+      headers: Object.fromEntries((data.headers ?? []).map((h) => [h.key, h.value])),
       parametersSchema: JSON.parse(data.parametersSchema),
+      isActive: data.isActive,
     };
 
     if (editing) {
-      await updateTool.mutateAsync({ id: editing.id, data: payload });
+      await updateTool.mutateAsync({ id: editing.id, data: { ...payload, headers: null } });
     } else {
       await createTool.mutateAsync(payload);
     }
@@ -141,7 +145,7 @@ function ToolForm({
         <div>
           <FLabel>Method</FLabel>
           <select {...register("httpMethod")} className={`${ic(false)} cursor-pointer`}>
-            {["GET","POST","PUT","PATCH","DELETE"].map((m) => (
+            {["GET", "POST", "PUT", "PATCH", "DELETE"].map((m) => (
               <option key={m}>{m}</option>
             ))}
           </select>
@@ -158,48 +162,49 @@ function ToolForm({
       </div>
 
       {/* Headers */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <FLabel>Headers</FLabel>
-          <button
-            type="button"
-            onClick={() => append({ key: "", value: "" })}
-            className="text-xs text-amber-400/70 hover:text-amber-400 transition-colors"
-          >
-            + Add header
-          </button>
-        </div>
-        {fields.length === 0 && (
-          <p className="text-white/20 text-xs">
-            No headers. Values are encrypted at rest.
-          </p>
-        )}
-        <div className="space-y-2">
-          {fields.map((field, i) => (
-            <div key={field.id} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-              <input
-                {...register(`headers.${i}.key`)}
-                placeholder="Authorization"
-                className={ic(false)}
-              />
-              <input
-                {...register(`headers.${i}.value`)}
-                placeholder="Bearer sk-…"
-                className={ic(false)}
-                type="password"
-              />
-              <button
-                type="button"
-                onClick={() => remove(i)}
-                className="p-2 text-white/20 hover:text-red-400 hover:bg-red-500/10
+      {!editing && (
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <FLabel>Headers</FLabel>
+            <button
+              type="button"
+              onClick={() => append({ key: "", value: "" })}
+              className="text-xs text-amber-400/70 hover:text-amber-400 transition-colors"
+            >
+              + Add header
+            </button>
+          </div>
+          {fields.length === 0 && (
+            <p className="text-white/20 text-xs">
+              No headers. Values are encrypted at rest.
+            </p>
+          )}
+          <div className="space-y-2">
+            {fields.map((field, i) => (
+              <div key={field.id} className="grid grid-cols-[1fr_1fr_auto] gap-2">
+                <input
+                  {...register(`headers.${i}.key`)}
+                  placeholder="Authorization"
+                  className={ic(false)}
+                />
+                <input
+                  {...register(`headers.${i}.value`)}
+                  placeholder="Bearer sk-…"
+                  className={ic(false)}
+                  type="password"
+                />
+                <button
+                  type="button"
+                  onClick={() => remove(i)}
+                  className="p-2 text-white/20 hover:text-red-400 hover:bg-red-500/10
                            rounded-lg transition-colors"
-              >
-                <i className="ti ti-x text-sm" aria-hidden="true" />
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
+                >
+                  <i className="ti ti-x text-sm" aria-hidden="true" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>)}
 
       {/* Parameters schema */}
       <div>
@@ -253,16 +258,16 @@ function ToolForm({
 // ── Page ────────────────────────────────────────────────────────────────────
 
 export function ToolBuilder() {
-  const { agent }  = useOutletContext<Ctx>();
+  const { agent } = useOutletContext<Ctx>();
   const { data: tools = [], isLoading } = useTools(agent.id);
   const deleteTool = useDeleteTool(agent.id);
 
   const [formOpen, setFormOpen] = useState(false);
-  const [editing,  setEditing]  = useState<Tool | null>(null);
+  const [editing, setEditing] = useState<Tool | null>(null);
 
-  const openCreate = () => { setEditing(null);  setFormOpen(true);  };
-  const openEdit   = (t: Tool) => { setEditing(t); setFormOpen(true);  };
-  const closeForm  = () => { setFormOpen(false); setEditing(null); };
+  const openCreate = () => { setEditing(null); setFormOpen(true); };
+  const openEdit = (t: Tool) => { setEditing(t); setFormOpen(true); };
+  const closeForm = () => { setFormOpen(false); setEditing(null); };
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -324,11 +329,10 @@ export function ToolBuilder() {
                 <p className="text-white/70 text-sm font-mono">{tool.name}</p>
                 <p className="text-white/25 text-xs truncate mt-0.5">{tool.endpointUrl}</p>
               </div>
-              <span className={`shrink-0 text-xs px-2 py-0.5 rounded-full font-medium ${
-                tool.isActive
-                  ? "bg-emerald-500/10 text-emerald-400"
-                  : "bg-white/5 text-white/25"
-              }`}>
+              <span className={`shrink-0 text-xs px-2 py-0.5 rounded-full font-medium ${tool.isActive
+                ? "bg-emerald-500/10 text-emerald-400"
+                : "bg-white/5 text-white/25"
+                }`}>
                 {tool.isActive ? "Active" : "Inactive"}
               </span>
               <div className="flex items-center gap-1 shrink-0">

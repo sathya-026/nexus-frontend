@@ -9,7 +9,7 @@ export const docKeys = {
 export function useDocuments(agentId: string) {
   return useQuery({
     queryKey: docKeys.list(agentId),
-    queryFn:  () => documentsApi.list(agentId),
+    queryFn: () => documentsApi.list(agentId),
     // Keep polling while any document is still processing
     refetchInterval: (query) => {
       const docs = query.state.data;
@@ -23,6 +23,14 @@ export function useDeleteDocument(agentId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (documentId: string) => documentsApi.delete(agentId, documentId),
-    onSuccess:  () => qc.invalidateQueries({ queryKey: docKeys.list(agentId) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: docKeys.list(agentId) }),
+  });
+}
+
+export function useUpdateDocument(agentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ documentId, data }: { documentId: string; data: { fileName?: string; description: string } }) => documentsApi.update(agentId, documentId, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: docKeys.list(agentId) }),
   });
 }
