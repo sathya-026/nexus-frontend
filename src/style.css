@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+@layer utilities {
+  .scroll-beautiful::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .scroll-beautiful::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scroll-beautiful::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+  }
+
+  .scroll-beautiful::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .scroll-beautiful::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
 @theme {
   --font-display: "Fraunces", serif;
   --font-sans: "DM Sans", sans-serif;
@@ -11,6 +35,7 @@
   --color-amber-400: #fbbf24;
   --color-amber-500: #f59e0b;
 }
+
 /* :root {
   --text: #6b6375;
   --text-h: #08060d;

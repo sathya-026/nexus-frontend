@@ -1,0 +1,20 @@
+.markdown table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.markdown th,
+.markdown td {
+  border: 1px solid #444;
+  padding: 8px;
+}
+
+.markdown th {
+  background: #222;
+}
+
+.markdown pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border-radius: 8px;
+}
