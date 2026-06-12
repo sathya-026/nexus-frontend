@@ -1,6 +1,7 @@
 // src/hooks/useDocuments.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { documentsApi } from "../api/document";
+import type { ConfirmUploadRequest, CreateDocumentRequest } from "../api/types";
 
 export const docKeys = {
   list: (agentId: string) => ["documents", agentId] as const,
@@ -16,6 +17,22 @@ export function useDocuments(agentId: string) {
       const processing = docs?.some((d) => ["pending", "indexing"].includes(d.status));
       return processing ? 3000 : false;
     },
+  });
+}
+
+export function useUploadDocument(agentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateDocumentRequest) => documentsApi.getUploadUrl(agentId, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: docKeys.list(agentId) }),
+  });
+}
+
+export function useConfirmUpload(agentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: ConfirmUploadRequest) => documentsApi.confirmUpload(agentId, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: docKeys.list(agentId) }),
   });
 }
 

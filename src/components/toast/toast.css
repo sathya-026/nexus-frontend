@@ -1,0 +1,150 @@
+/* ── Container ──────────────────────────────────────────────────────────── */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  width: 360px;
+  max-width: calc(100vw - 48px);
+}
+
+/* ── Item ───────────────────────────────────────────────────────────────── */
+.toast-item {
+  pointer-events: all;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px 18px;
+  border-radius: 10px;
+  border: 1px solid;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+.toast-item--enter {
+  animation: toast-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.toast-item--exit {
+  animation: toast-exit 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* ── Icon ───────────────────────────────────────────────────────────────── */
+.toast-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Content ────────────────────────────────────────────────────────────── */
+.toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f1f1f5;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+.toast-description {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: rgba(180, 180, 200, 0.8);
+  line-height: 1.5;
+}
+
+/* ── Close button ───────────────────────────────────────────────────────── */
+.toast-close {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  margin-top: 0;
+  color: rgba(150, 150, 175, 0.65);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.toast-close:hover {
+  color: rgba(220, 220, 240, 0.95);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Progress bar ───────────────────────────────────────────────────────── */
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 0 0 10px 10px;
+  opacity: 0.65;
+  animation: toast-progress linear forwards;
+}
+
+/* ── Keyframes ──────────────────────────────────────────────────────────── */
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + 28px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toast-exit {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+    max-height: 140px;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + 28px));
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: -8px;
+  }
+}
+
+@keyframes toast-progress {
+  from { width: 100%; }
+  to   { width: 0%; }
+}
+
+/* ── Mobile ─────────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .toast-container {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+  }
+}

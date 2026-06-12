@@ -1,41 +1,28 @@
 // src/pages/agents/tabs/ToolBuilder.tsx
-import { useState } from "react";
-import { useOutletContext } from "react-router-dom";
-import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import type { Agent, Tool } from "../../../types";
+import { useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { useOutletContext } from "react-router-dom";
 import {
-  useTools, useCreateTool, useUpdateTool, useDeleteTool,
+  useCreateTool,
+  useDeleteTool,
+  useTools,
+  useUpdateTool,
 } from "../../../hooks/useTools";
+import type { Agent, Tool } from "../../../types";
+import { toolSchemas, type ToolCreateFormData } from "../../../types/schemas";
+import { useToast } from "../../../hooks/useToast";
 
 type Ctx = { agent: Agent };
 
-// ── Schema ─────────────────────────────────────────────────────────────────
-
-const schema = z.object({
-  name: z
-    .string()
-    .min(1, "Required")
-    .max(64)
-    .regex(/^[a-z][a-z0-9_]*$/, "Lowercase letters, digits, underscores. Must start with a letter."),
-  description: z
-    .string()
-    .min(10, "At least 10 characters — the LLM reads this to decide when to call the tool"),
-  httpMethod: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]),
-  endpointUrl: z.string().url("Enter a valid URL"),
-  headers: z.array(z.object({ key: z.string().min(1), value: z.string().min(1) })),
-  parametersSchema: z.string().refine((v) => {
-    try { JSON.parse(v); return true; } catch { return false; }
-  }, "Must be valid JSON"),
-  isActive: z.boolean(),
-});
-
-type FormValues = z.infer<typeof schema>;
-
 const DEFAULT_PARAMS = JSON.stringify(
-  { type: "object", properties: { query: { type: "string", description: "The input" } }, required: ["query"] },
-  null, 2
+  {
+    type: "object",
+    properties: { query: { type: "string", description: "The input" } },
+    required: ["query"],
+  },
+  null,
+  2
 );
 
 // ── Shared form primitives ──────────────────────────────────────────────────
@@ -43,12 +30,19 @@ const DEFAULT_PARAMS = JSON.stringify(
 const ic = (err: boolean) =>
   `w-full bg-[#0c0c18] border rounded-lg px-3 py-2 text-sm text-white
    placeholder-white/15 focus:outline-none focus:ring-1 transition-colors
-   ${err ? "border-red-500/40 focus:ring-red-500/20"
-    : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"}`;
+   ${err
+    ? "border-red-500/40 focus:ring-red-500/20"
+    : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
+  }`;
 
 function FLabel({ children }: { children: React.ReactNode }) {
-  return <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">{children}</label>;
+  return (
+    <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">
+      {children}
+    </label>
+  );
 }
+
 function FError({ children }: { children: React.ReactNode }) {
   return <p className="mt-1 text-xs text-red-400">{children}</p>;
 }
@@ -66,12 +60,15 @@ function ToolForm({
 }) {
   const createTool = useCreateTool(agentId);
   const updateTool = useUpdateTool(agentId);
+  const toast = useToast();
 
   const {
-    register, handleSubmit, control,
+    register,
+    handleSubmit,
+    control,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  } = useForm<ToolCreateFormData>({
+    resolver: zodResolver(toolSchemas.create),
     defaultValues: editing
       ? {
         name: editing.name,
@@ -90,23 +87,45 @@ function ToolForm({
       },
   });
 
-  const { fields, append, remove } = useFieldArray({ control, name: "headers" });
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "headers",
+  });
 
-  const onSubmit = async (data: FormValues) => {
-    let payload = {
+  const onSubmit = async (data: ToolCreateFormData) => {
+    const payload = {
       name: data.name,
       description: data.description,
       httpMethod: data.httpMethod,
       endpointUrl: data.endpointUrl,
-      headers: Object.fromEntries((data.headers ?? []).map((h) => [h.key, h.value])),
+      headers: Object.fromEntries(
+        (data.headers ?? []).map((h) => [h.key, h.value])
+      ),
       parametersSchema: JSON.parse(data.parametersSchema),
       isActive: data.isActive,
     };
 
     if (editing) {
-      await updateTool.mutateAsync({ id: editing.id, data: { ...payload, headers: null } });
+      await updateTool.mutateAsync({
+        id: editing.id,
+        data: { ...payload, headers: null },
+      }, {
+        onSuccess: () => {
+          toast.success('Tool updated successfully');
+        },
+        onError: () => {
+          toast.error('Failed to update tool', { description: 'Please try again later!' });
+        }
+      });
     } else {
-      await createTool.mutateAsync(payload);
+      await createTool.mutateAsync(payload, {
+        onSuccess: () => {
+          toast.success('Tool created successfully');
+        },
+        onError: () => {
+          toast.error('Failed to create tool', { description: 'Please try again later!' });
+        }
+      });
     }
     onDone();
   };
@@ -144,20 +163,27 @@ function ToolForm({
       <div className="grid grid-cols-[120px_1fr] gap-3">
         <div>
           <FLabel>Method</FLabel>
-          <select {...register("httpMethod")} className={`${ic(false)} cursor-pointer`}>
+          <select
+            {...register("httpMethod")}
+            className={`${ic(false)} cursor-pointer`}
+          >
             {["GET", "POST", "PUT", "PATCH", "DELETE"].map((m) => (
               <option key={m}>{m}</option>
             ))}
           </select>
         </div>
+
         <div>
           <FLabel>Endpoint URL</FLabel>
           <input
             {...register("endpointUrl")}
-            placeholder="https://api.example.com/orders"
+            type="url"
+            placeholder="https://api.example.com/search"
             className={ic(!!errors.endpointUrl)}
           />
-          {errors.endpointUrl && <FError>{errors.endpointUrl.message}</FError>}
+          {errors.endpointUrl && (
+            <FError>{errors.endpointUrl.message}</FError>
+          )}
         </div>
       </div>
 
@@ -255,7 +281,7 @@ function ToolForm({
   );
 }
 
-// ── Page ────────────────────────────────────────────────────────────────────
+// ── Main component ──────────────────────────────────────────────────────────
 
 export function ToolBuilder() {
   const { agent } = useOutletContext<Ctx>();

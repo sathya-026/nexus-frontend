@@ -1,7 +1,7 @@
 // src/pages/agents/tabs/components/DocumentList.tsx
 import { useState } from "react";
 import type { Document } from "../../types";
-import { DocumentActionsModal } from "../../components/DocumentActionsModal";
+import { DocumentActionsModal } from "./DocumentActionsModal";
 
 interface Props {
   documents: Document[];

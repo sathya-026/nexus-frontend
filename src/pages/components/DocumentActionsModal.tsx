@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import type { Document } from "../types";
+import type { Document } from "../../types";
 
 type Mode = "actions" | "edit" | "delete";
 

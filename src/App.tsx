@@ -14,8 +14,9 @@ import { EmbedCode } from "./pages/agents/tabs/EmbedCode";
 import { KnowledgeBase } from "./pages/agents/tabs/KnowledgeBase";
 import { Settings } from "./pages/agents/tabs/Settings";
 import { ToolBuilder } from "./pages/agents/tabs/ToolBuilder";
-import { Analytics }       from "./pages/analytics/Analytics";
+import { Analytics } from "./pages/analytics/Analytics";
 import { TestPanel } from "./pages/agents/tabs/TestPanel";
+import { ToastProvider } from "./components/toast/ToastProvider";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,40 +30,42 @@ const queryClient = new QueryClient({
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            {/* Public */}
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+      <ToastProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Public */}
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
 
-            {/* Protected — all inside the Shell layout */}
-            <Route element={<ProtectedRoute />}>
-              <Route element={<Shell />}>
-                <Route index element={<Navigate to="/agents" replace />} />
-                <Route path="/agents" element={<AgentList />} />
-                <Route path="/agents/new" element={<AgentCreate />} />
-                {/*
+              {/* Protected — all inside the Shell layout */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<Shell />}>
+                  <Route index element={<Navigate to="/agents" replace />} />
+                  <Route path="/agents" element={<AgentList />} />
+                  <Route path="/agents/new" element={<AgentCreate />} />
+                  {/*
                   AgentDetail uses nested tabs.
                   Each tab is its own route so the URL reflects the active tab —
                   useful for sharing links and browser back navigation.
                 */}
-                <Route path="/agents/:id" element={<AgentDetail />}>
-                  <Route index element={<Navigate to="knowledge" replace />} />
-                  <Route path="test" element={<TestPanel />} />
-                  <Route path="knowledge" element={<KnowledgeBase />} />
-                  <Route path="tools" element={<ToolBuilder />} />
-                  <Route path="embed" element={<EmbedCode />} />
-                  <Route path="settings" element={<Settings />} />
+                  <Route path="/agents/:id" element={<AgentDetail />}>
+                    <Route index element={<Navigate to="knowledge" replace />} />
+                    <Route path="test" element={<TestPanel />} />
+                    <Route path="knowledge" element={<KnowledgeBase />} />
+                    <Route path="tools" element={<ToolBuilder />} />
+                    <Route path="embed" element={<EmbedCode />} />
+                    <Route path="settings" element={<Settings />} />
+                  </Route>
+                  <Route path="/analytics" element={<Analytics />} />
                 </Route>
-                <Route path="/analytics" element={<Analytics />} />
               </Route>
-            </Route>
 
-            <Route path="*" element={<Navigate to="/agents" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
+              <Route path="*" element={<Navigate to="/agents" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </ToastProvider>
     </QueryClientProvider>
   );
 }

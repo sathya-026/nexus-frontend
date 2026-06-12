@@ -1,22 +1,57 @@
 // src/pages/agents/tabs/Settings.tsx
-import { useState }        from "react";
+import { useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import { useForm }         from "react-hook-form";
-import { zodResolver }     from "@hookform/resolvers/zod";
-import { z }               from "zod";
-import type { Agent }      from "../../../types";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import type { Agent } from "../../../types";
 import { useUpdateAgent, useDeleteAgent } from "../../../hooks/useAgents";
+import { LLM_MODELS } from "../../../common/constants";
+import { useToast } from "../../../hooks/useToast";
 
 type Ctx = { agent: Agent };
 
+// ── Shared field primitives ─────────────────────────────────────────────────
+
+function Label({ children }: { children: React.ReactNode }) {
+  return (
+    <label className="block text-xs text-white/40 mb-1.5 font-medium uppercase tracking-wider">
+      {children}
+    </label>
+  );
+}
+
+function FieldError({ children }: { children: React.ReactNode }) {
+  return <p className="text-red-400 text-xs mt-1.5">{children}</p>;
+}
+
+function inputCls(err: boolean) {
+  return `w-full bg-[#0c0c18] border rounded-lg px-4 py-2.5 text-sm text-white
+          placeholder-white/15 focus:outline-none focus:ring-1 transition-colors
+          ${err
+      ? "border-red-500/40 focus:ring-red-500/20"
+      : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
+    }`;
+}
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="text-[11px] font-medium uppercase tracking-widest text-white/30 mb-5">
+      {children}
+    </h2>
+  );
+}
+
 const schema = z.object({
-  name:           z.string().min(2).max(60),
-  systemPrompt:   z.string().min(10),
+  name: z.string().min(2).max(60),
+  systemPrompt: z.string().min(10),
   welcomeMessage: z.string().min(1),
-  primaryColor:   z.string().regex(/^#[0-9A-Fa-f]{6}$/),
-  position:       z.enum(["bottom-right", "bottom-left"]),
+  llmProvider: z.string().min(2).max(30),
+  llmModel: z.string().min(2).max(30),
+  primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  position: z.enum(["bottom-right", "bottom-left"]),
   allowedDomains: z.string().optional(),
-  isActive:       z.boolean(),
+  isActive: z.boolean(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -25,56 +60,57 @@ const ic = (err: boolean) =>
   `w-full bg-[#0c0c18] border rounded-lg px-4 py-2.5 text-sm text-white
    placeholder-white/15 focus:outline-none focus:ring-1 transition-colors
    ${err ? "border-red-500/40 focus:ring-red-500/20"
-         : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"}`;
-
-function SectionHeading({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="text-[11px] font-medium uppercase tracking-widest text-white/30 mb-4">
-      {children}
-    </h2>
-  );
-}
+    : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"}`;
 
 export function Settings() {
-  const { agent }   = useOutletContext<Ctx>();
-  const navigate    = useNavigate();
+  const { agent } = useOutletContext<Ctx>();
+  const navigate = useNavigate();
+  const toast = useToast();
   const updateAgent = useUpdateAgent(agent.id);
   const deleteAgent = useDeleteAgent();
-  const [saved, setSaved]       = useState(false);
   const [deleteErr, setDeleteErr] = useState<string | null>(null);
 
   const {
-    register, handleSubmit, watch,
+    register, handleSubmit, watch, setValue, reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name:           agent.name,
-      systemPrompt:   agent.systemPrompt,
+      name: agent.name,
+      systemPrompt: agent.systemPrompt,
       welcomeMessage: agent.widgetConfig?.welcomeMessage ?? "",
-      primaryColor:   agent.widgetConfig?.primaryColor ?? "#f59e0b",
-      position:       agent.widgetConfig?.position ?? "bottom-right",
+      primaryColor: agent.widgetConfig?.primaryColor ?? "#f59e0b",
+      position: agent.widgetConfig?.position ?? "bottom-right",
       allowedDomains: agent.allowedDomains ?? "",
-      isActive:       agent.isActive,
+      isActive: agent.isActive,
+      llmProvider: agent.llmProvider ?? "openai",
+      llmModel: agent.llmModel ?? "gpt-4o-mini",
     },
   });
 
   const watchedColor = watch("primaryColor");
+  const watchedProvider = watch("llmProvider");
+  const availableModels = LLM_MODELS[watchedProvider];
 
   const onSubmit = async (data: FormValues) => {
     await updateAgent.mutateAsync({
-      name:           data.name,
-      systemPrompt:   data.systemPrompt,
+      name: data.name,
+      systemPrompt: data.systemPrompt,
       allowedDomains: data.allowedDomains ?? "",
-      isActive:       data.isActive,
+      llmProvider: data.llmProvider,
+      llmModel: data.llmModel,
+      isActive: data.isActive,
       widgetConfig: {
         welcomeMessage: data.welcomeMessage,
-        primaryColor:   data.primaryColor,
-        position:       data.position,
+        primaryColor: data.primaryColor,
+        position: data.position,
       },
+    }, {
+      onSuccess: () => {
+          toast.success('Agent updated successfully');
+      }
     });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    reset(data);
   };
 
   const handleDelete = async () => {
@@ -141,6 +177,45 @@ export function Settings() {
 
         <div className="border-t border-surface-border" />
 
+        {/* ── Model ──────────────────────────────────────────────── */}
+        <section>
+          <SectionHeading>Language model</SectionHeading>
+          <div className="grid grid-cols-2 gap-4">
+            {/* Provider */}
+            <div>
+              <Label>Provider</Label>
+              <select
+                {...register("llmProvider", {
+                  onChange: () => setValue("llmModel", LLM_MODELS[watchedProvider]?.[0]?.value ?? ""),
+                })}
+                className={`${inputCls(!!errors.llmProvider)} cursor-pointer`}
+              >
+                <option value="openai">OpenAI</option>
+                <option value="anthropic">Anthropic</option>
+                <option value="google">Google</option>
+              </select>
+              {errors.llmProvider && <FieldError>{errors.llmProvider.message}</FieldError>}
+            </div>
+
+            {/* Model */}
+            <div>
+              <Label>Model</Label>
+              <select
+                {...register("llmModel")}
+                className={`${inputCls(!!errors.llmModel)} cursor-pointer`}
+              >
+                {availableModels.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+              {errors.llmModel && <FieldError>{errors.llmModel.message}</FieldError>}
+            </div>
+          </div>
+        </section>
+
+
         {/* ── Widget ─────────────────────────────────────────── */}
         <section>
           <SectionHeading>Widget appearance</SectionHeading>
@@ -205,14 +280,7 @@ export function Settings() {
           </div>
         </section>
 
-        {/* Save bar */}
         <div className="flex items-center justify-end gap-3 pt-2">
-          {saved && (
-            <span className="text-emerald-400 text-sm flex items-center gap-1.5">
-              <i className="ti ti-check text-sm" aria-hidden="true" />
-              Saved
-            </span>
-          )}
           <button
             type="submit"
             disabled={isSubmitting || !isDirty}

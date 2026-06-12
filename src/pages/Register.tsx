@@ -3,22 +3,10 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useAuth } from "../auth/AuthContext";
 import { authApi } from "../api/auth";
 import { AuthLayout } from "../components/auth/AuthLayout";
-
-const schema = z.object({
-  name:            z.string().min(2, "Organisation name must be at least 2 characters"),
-  email:           z.email("Enter a valid email"),
-  password:        z.string().min(8, "Password must be at least 8 characters"),
-  confirmPassword: z.string(),
-}).refine((d) => d.password === d.confirmPassword, {
-  message: "Passwords don't match",
-  path:    ["confirmPassword"],
-});
-
-type FormData = z.infer<typeof schema>;
+import { authSchemas, type RegisterFormData } from "../types/schemas";
 
 // Reusable field component — keeps the form JSX clean
 function Field({
@@ -26,8 +14,8 @@ function Field({
   error,
   children,
 }: {
-  label:    string;
-  error?:   string;
+  label: string;
+  error?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -53,23 +41,31 @@ const inputClass = (hasError: boolean) =>
 export function Register() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const [serverError, setServerError]   = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+  } = useForm<RegisterFormData>({
+    resolver: zodResolver(authSchemas.register),
+  });
 
-  const onSubmit = async ({ name, email, password }: FormData) => {
+  const onSubmit = async ({ name, email, password }: RegisterFormData) => {
     setServerError(null);
     try {
-      const res = await authApi.register({ organizationName: name, email, password });
+      const res = await authApi.register({
+        organizationName: name,
+        email,
+        password,
+      });
       login(res);
       navigate("/agents");
     } catch (err: any) {
-      setServerError(err?.response?.data?.message ?? "Something went wrong. Please try again.");
+      setServerError(
+        err?.response?.data?.message ?? "Something went wrong. Please try again."
+      );
     }
   };
 
@@ -98,7 +94,7 @@ export function Register() {
             {...register("name")}
             type="text"
             autoComplete="organization"
-            placeholder="Acme Inc."
+            placeholder="Acme Corp"
             className={inputClass(!!errors.name)}
           />
         </Field>
@@ -119,16 +115,15 @@ export function Register() {
               {...register("password")}
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Minimum 8 characters"
+              placeholder="••••••••"
               className={`${inputClass(!!errors.password)} pr-10`}
             />
             <button
               type="button"
-              onClick={() => setShowPassword((p) => !p)}
-              className="absolute right-3 top-1/2 -translate-y-1/2
-                         text-white/25 hover:text-white/50 transition-colors text-xs"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60"
             >
-              {showPassword ? "hide" : "show"}
+              {showPassword ? "Hide" : "Show"}
             </button>
           </div>
         </Field>
@@ -143,23 +138,25 @@ export function Register() {
           />
         </Field>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full mt-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50
-                     text-surface font-medium text-sm rounded-lg py-2.5
-                     transition-colors duration-150 disabled:cursor-not-allowed"
-        >
-          {isSubmitting ? "Creating workspace…" : "Create workspace"}
-        </button>
-      </form>
+        <div className="pt-2">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full bg-gradient-to-r from-amber-400 to-orange-400 text-black font-medium
+                       py-2.5 rounded-lg hover:shadow-lg hover:shadow-amber-400/20
+                       disabled:opacity-50 transition-all"
+          >
+            {isSubmitting ? "Creating account..." : "Create account"}
+          </button>
+        </div>
 
-      <p className="mt-6 text-center text-sm text-white/30">
-        Already have an account?{" "}
-        <Link to="/login" className="text-amber-400 hover:text-amber-300 transition-colors">
-          Sign in
-        </Link>
-      </p>
+        <p className="text-center text-sm text-white/40">
+          Already have an account?{" "}
+          <Link to="/login" className="text-amber-400 hover:text-amber-300 transition-colors">
+            Sign in
+          </Link>
+        </p>
+      </form>
     </AuthLayout>
   );
 }

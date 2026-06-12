@@ -20,6 +20,8 @@ export interface Agent {
   orgId: string;
   name: string;
   systemPrompt: string;
+  llmProvider: string;
+  llmModel: string;
   widgetConfig: WidgetConfig;
   allowedDomains: string;
   isActive: boolean;

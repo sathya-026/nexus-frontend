@@ -2,19 +2,22 @@ import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Agent } from "../../../types";
-import { documentsApi } from "../../../api/document";
-import { useDocuments, useDeleteDocument, docKeys, useUpdateDocument } from "../../../hooks/useDocuments";
+import { useDocuments, useDeleteDocument, docKeys, useUpdateDocument, useUploadDocument, useConfirmUpload } from "../../../hooks/useDocuments";
 import { UploadZone } from "../../components/UploadZone";
 import { DocumentList } from "../../components/DocumentList";
-import { UploadModal } from "../../../components/UploadModal";
+import { UploadModal } from "../../components/UploadModal";
+import { useToast } from "../../../hooks/useToast";
 
 type Ctx = { agent: Agent };
 
 export function KnowledgeBase() {
   const { agent } = useOutletContext<Ctx>();
+  const toast = useToast();
   const { data: documents = [], isLoading } = useDocuments(agent.id);
   const deleteMutation = useDeleteDocument(agent.id);
-  const updateMutation = useUpdateDocument(agent.id)
+  const updateMutation = useUpdateDocument(agent.id);
+  const documentUploadMutation = useUploadDocument(agent.id);
+  const uploadConfirmedMutation = useConfirmUpload(agent.id);
   const qc = useQueryClient();
 
   const [pendingFiles, setPendingFiles] = useState<File[] | null>(null); // null = modal closed
@@ -37,11 +40,10 @@ export function KnowledgeBase() {
       try {
         const fileType = file.type || "application/octet-stream";
 
-        const { uploadUrl, documentId } = await documentsApi.getUploadUrl(agent.id, {
+        const { uploadUrl, documentId } = await documentUploadMutation.mutateAsync({
           fileName: file.name,
           fileType,
         });
-
         const res = await fetch(uploadUrl, {
           method: "PUT",
           headers: { "Content-Type": fileType },
@@ -50,7 +52,15 @@ export function KnowledgeBase() {
 
         if (!res.ok) throw new Error(`S3 ${res.status}`);
 
-        await documentsApi.confirmUpload(agent.id, { documentId, description});
+        toast.success(`Uploaded ${file.name} successfully!`, { description: "Indexing will begin shortly." });
+
+        await uploadConfirmedMutation.mutateAsync({ documentId, description }, {
+          onSuccess: () => {
+            toast.info(`Document ${file.name} indexed successfully!`);
+          }, onError: () => {
+            toast.error(`Document ${file.name} indexing failed.`, { description: "Please try uploading again." });
+          }
+        });
       } catch (err) {
         errs.push(`${file.name}: ${err instanceof Error ? err.message : "Upload failed"}`);
       }
@@ -66,11 +76,25 @@ export function KnowledgeBase() {
   };
 
   const handleDelete = async (id: string) => {
-    deleteMutation.mutateAsync(id);
+    deleteMutation.mutateAsync(id, {
+      onSuccess: () => {
+        toast.info("Document deleted");
+      },
+      onError: () => {
+        toast.error("Failed to delete document, Please try again later!");
+      }
+    });
   }
 
-  const handleUpdateDescription = async (id: string, description: string) => { 
-    updateMutation.mutateAsync({ documentId: id, data: { description } });
+  const handleUpdateDescription = async (id: string, description: string) => {
+    updateMutation.mutateAsync({ documentId: id, data: { description } }, {
+      onSuccess: () => {
+        toast.success("Document updated successfully!");
+      },
+      onError: () => {
+        toast.error("Failed to update document, Please try again later!");
+      }
+    });
   };
 
   return (

@@ -1,24 +1,11 @@
 // src/pages/agents/AgentCreate.tsx
-import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 import { useCreateAgent } from "../../hooks/useAgents";
-
-// ── Schema ──────────────────────────────────────────────────────────────────
-
-const schema = z.object({
-  name: z.string().min(2, "At least 2 characters").max(60),
-  systemPrompt: z.string().min(10, "At least 10 characters"),
-  welcomeMessage: z.string().min(1, "Required"),
-  primaryColor: z
-    .string()
-    .regex(/^#[0-9A-Fa-f]{6}$/, "Enter a valid hex colour e.g. #f59e0b"),
-  position: z.enum(["bottom-right", "bottom-left"]),
-  allowedDomains: z.string().optional(),
-});
-
-type FormValues = z.infer<typeof schema>;
+import { LLM_MODELS } from "../../common/constants";
+import { agentSchemas, type AgentCreateFormData } from "../../types/schemas";
+import { useToast } from "../../hooks/useToast";
 
 // ── Shared field primitives ─────────────────────────────────────────────────
 
@@ -41,11 +28,10 @@ function FieldError({ children }: { children: React.ReactNode }) {
 function inputCls(err: boolean) {
   return `w-full bg-[#0c0c18] border rounded-lg px-4 py-2.5 text-sm text-white
           placeholder-white/15 focus:outline-none focus:ring-1 transition-colors
-          ${
-            err
-              ? "border-red-500/40 focus:ring-red-500/20"
-              : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
-          }`;
+          ${err
+      ? "border-red-500/40 focus:ring-red-500/20"
+      : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
+    }`;
 }
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
@@ -61,205 +47,233 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 export function AgentCreate() {
   const navigate = useNavigate();
   const createAgent = useCreateAgent();
+  const toast = useToast();
 
   const {
     register,
     handleSubmit,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+  } = useForm<AgentCreateFormData>({
+    resolver: zodResolver(agentSchemas.create),
     defaultValues: {
       primaryColor: "#f59e0b",
       position: "bottom-right",
       welcomeMessage: "Hi! How can I help you today?",
+      llmProvider: "openai",
+      llmModel: "gpt-4o-mini",
     },
   });
 
   const watchedColor = watch("primaryColor");
+  const watchedProvider = watch("llmProvider");
+  const availableModels = LLM_MODELS[watchedProvider];
 
-  const onSubmit = async (data: FormValues) => {
+  const onSubmit = async (data: AgentCreateFormData) => {
     const agent = await createAgent.mutateAsync({
       name: data.name,
       systemPrompt: data.systemPrompt,
       allowedDomains: data.allowedDomains ?? "",
+      llmProvider: data.llmProvider,
+      llmModel: data.llmModel,
       widgetConfig: {
         primaryColor: data.primaryColor,
         position: data.position,
         welcomeMessage: data.welcomeMessage,
       },
+    }, {
+      onSuccess: () => {
+        toast.success('Agent created successfully');
+      },
+      onError: () => {
+        toast.error("Failed to create agent. Please try again later.");
+      }
     });
-    navigate(`/agents/${agent.id}/knowledge`);
+
+    navigate(`/agents/${agent.id}`);
   };
 
   return (
-    <div className="max-w-[640px] mx-auto px-8 py-10">
-      {/* Back */}
-      <button
-        onClick={() => navigate("/agents")}
-        className="flex items-center gap-2 text-white/25 hover:text-white/55
-                   text-sm mb-8 transition-colors"
-      >
-        <i className="ti ti-arrow-left text-sm" aria-hidden="true" />
-        Agents
-      </button>
+    <div className="min-h-screen bg-gradient-to-b from-surface-base to-surface-raised p-6 lg:p-12">
+      <div className="max-w-2xl mx-auto">
+        {/* Header */}
+        <div className="mb-12">
+          <h1 className="text-4xl font-light text-white mb-2">New Agent</h1>
+          <p className="text-white/40">
+            Configure your AI agent's behavior, knowledge base, and appearance.
+          </p>
+        </div>
 
-      <div className="mb-10">
-        <h1 className="text-white font-medium text-xl">New agent</h1>
-        <p className="text-white/30 text-sm mt-1">
-          Configure identity, widget appearance, and security settings.
-        </p>
-      </div>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
+          {/* ─── Core Configuration ───────────────────────────────── */}
+          <section>
+            <SectionHeading>Core Configuration</SectionHeading>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-10">
-        {/* ── Identity ───────────────────────────────────────────── */}
-        <section>
-          <SectionHeading>Identity</SectionHeading>
-          <div className="space-y-5">
-            <div>
-              <Label>Agent name</Label>
-              <input
-                {...register("name")}
-                placeholder="Support Agent, Sales Bot…"
-                className={inputCls(!!errors.name)}
-              />
-              {errors.name && <FieldError>{errors.name.message}</FieldError>}
-            </div>
-
-            <div>
-              <Label>System prompt</Label>
-              <Hint>
-                Defines the agent's persona and boundaries. Be specific.
-              </Hint>
-              <textarea
-                {...register("systemPrompt")}
-                rows={6}
-                placeholder={`You are a helpful support agent for Acme Inc. Answer questions about our products and services clearly and professionally. If you don't know the answer, say so — don't make things up.`}
-                className={`${inputCls(!!errors.systemPrompt)} resize-none mt-2`}
-              />
-              {errors.systemPrompt && (
-                <FieldError>{errors.systemPrompt.message}</FieldError>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <div className="border-t border-surface-border" />
-
-        {/* ── Widget ─────────────────────────────────────────────── */}
-        <section>
-          <SectionHeading>Widget appearance</SectionHeading>
-          <div className="space-y-5">
-            <div>
-              <Label>Welcome message</Label>
-              <input
-                {...register("welcomeMessage")}
-                placeholder="Hi! How can I help you today?"
-                className={inputCls(!!errors.welcomeMessage)}
-              />
-              {errors.welcomeMessage && (
-                <FieldError>{errors.welcomeMessage.message}</FieldError>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              {/* Colour */}
+            <div className="space-y-4">
+              {/* Name */}
               <div>
-                <Label>Accent colour</Label>
-                <div
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 border
-                                 bg-[#0c0c18] transition-colors border-surface-border`}
-                >
-                  {/*
-                    Single colour input — the hex text is shown next to the swatch.
-                    We register the hidden text version and use the color input
-                    onChange to keep them in sync via setValue.
-                  */}
+                <Label>Agent Name</Label>
+                <input
+                  {...register("name")}
+                  type="text"
+                  placeholder="e.g., Support Assistant"
+                  className={inputCls(!!errors.name)}
+                />
+                {errors.name && <FieldError>{errors.name.message}</FieldError>}
+              </div>
+
+              {/* System Prompt */}
+              <div>
+                <Label>System Prompt</Label>
+                <textarea
+                  {...register("systemPrompt")}
+                  rows={5}
+                  placeholder="You are a helpful customer support assistant..."
+                  className={`${inputCls(!!errors.systemPrompt)} resize-none`}
+                />
+                {errors.systemPrompt && (
+                  <FieldError>{errors.systemPrompt.message}</FieldError>
+                )}
+                <Hint>This shapes the agent's behavior and personality.</Hint>
+              </div>
+            </div>
+          </section>
+
+          {/* ─── Widget Appearance ────────────────────────────────── */}
+          <section>
+            <SectionHeading>Widget Appearance</SectionHeading>
+
+            <div className="space-y-4">
+              {/* Welcome Message */}
+              <div>
+                <Label>Welcome Message</Label>
+                <input
+                  {...register("welcomeMessage")}
+                  type="text"
+                  placeholder="Hi! How can I help you today?"
+                  className={inputCls(!!errors.welcomeMessage)}
+                />
+                {errors.welcomeMessage && (
+                  <FieldError>{errors.welcomeMessage.message}</FieldError>
+                )}
+              </div>
+
+              {/* Color */}
+              <div className="grid grid-cols-[1fr_100px] gap-4">
+                <div>
+                  <Label>Primary Color</Label>
                   <input
                     {...register("primaryColor")}
-                    type="color"
-                    className="h-7 w-7 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0"
+                    type="text"
+                    placeholder="#f59e0b"
+                    className={inputCls(!!errors.primaryColor)}
                   />
-                  <span className="text-sm text-white/40 font-mono">
-                    {watchedColor}
-                  </span>
+                  {errors.primaryColor && (
+                    <FieldError>{errors.primaryColor.message}</FieldError>
+                  )}
+                  <Hint>Hex format, e.g., #f59e0b</Hint>
                 </div>
-                {errors.primaryColor && (
-                  <FieldError>{errors.primaryColor.message}</FieldError>
-                )}
+                <div>
+                  <Label>Preview</Label>
+                  <div
+                    style={{ backgroundColor: watchedColor }}
+                    className="w-full h-12 rounded-lg border border-surface-border"
+                  />
+                </div>
               </div>
 
               {/* Position */}
               <div>
-                <Label>Widget position</Label>
+                <Label>Position</Label>
                 <select
                   {...register("position")}
                   className={`${inputCls(false)} cursor-pointer`}
                 >
-                  <option value="bottom-right">Bottom right</option>
-                  <option value="bottom-left">Bottom left</option>
+                  <option value="bottom-right">Bottom Right</option>
+                  <option value="bottom-left">Bottom Left</option>
                 </select>
               </div>
             </div>
+          </section>
+
+          {/* ─── LLM Configuration ────────────────────────────────── */}
+          <section>
+            <SectionHeading>LLM Configuration</SectionHeading>
+
+            <div className="grid grid-cols-2 gap-4">
+              {/* Provider */}
+              <div>
+                <Label>Provider</Label>
+                <select
+                  {...register("llmProvider")}
+                  className={`${inputCls(false)} cursor-pointer`}
+                >
+                  <option value="openai">OpenAI</option>
+                  <option value="anthropic">Anthropic</option>
+                  <option value="google">Google</option>
+                </select>
+              </div>
+
+              {/* Model */}
+              <div>
+                <Label>Model</Label>
+                <select
+                  {...register("llmModel")}
+                  className={`${inputCls(!!errors.llmModel)} cursor-pointer`}
+                >
+                  {availableModels.map((m) => (
+                    <option key={m.value} value={m.value}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+                {errors.llmModel && (
+                  <FieldError>{errors.llmModel.message}</FieldError>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* ─── Additional Settings ───────────────────────────────── */}
+          <section>
+            <SectionHeading>Additional Settings</SectionHeading>
+
+            <div>
+              <Label>Allowed Domains</Label>
+              <input
+                {...register("allowedDomains")}
+                type="text"
+                placeholder="example.com, app.example.com"
+                className={inputCls(false)}
+              />
+              <Hint>
+                Comma-separated domains where the widget can be embedded.
+              </Hint>
+            </div>
+          </section>
+
+          {/* ─── Actions ──────────────────────────────────────────── */}
+          <div className="flex gap-3 pt-6 border-t border-surface-border">
+            <button
+              type="button"
+              onClick={() => navigate("/agents")}
+              className="flex-1 px-4 py-2.5 border border-surface-border rounded-lg text-white/60 hover:text-white
+                         hover:border-white/20 transition-colors font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex-1 px-4 py-2.5 bg-gradient-to-r from-amber-400 to-orange-400 text-black
+                         rounded-lg font-medium hover:shadow-lg hover:shadow-amber-400/20
+                         disabled:opacity-50 transition-all"
+            >
+              {isSubmitting ? "Creating..." : "Create Agent"}
+            </button>
           </div>
-        </section>
-
-        <div className="border-t border-surface-border" />
-
-        {/* ── Security ───────────────────────────────────────────── */}
-        <section>
-          <SectionHeading>Security</SectionHeading>
-          <div>
-            <Label>
-              Allowed domains
-              <span className="ml-1.5 normal-case tracking-normal text-white/20 font-normal">
-                — optional
-              </span>
-            </Label>
-            <input
-              {...register("allowedDomains")}
-              placeholder="acme.com, app.acme.com"
-              className={inputCls(false)}
-            />
-            <Hint>
-              Comma-separated hostnames. Leave empty to allow all origins
-              (recommended during development only).
-            </Hint>
-          </div>
-        </section>
-
-        {/* Server error */}
-        {createAgent.isError && (
-          <div
-            className="px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20
-                          text-red-400 text-sm"
-          >
-            {(createAgent.error as any)?.response?.data?.message ??
-              "Failed to create agent. Please try again."}
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-2">
-          <button
-            type="button"
-            onClick={() => navigate("/agents")}
-            className="px-5 py-2.5 text-sm text-white/35 hover:text-white/60
-                       hover:bg-white/5 rounded-lg transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-40
-                       text-surface text-sm font-medium rounded-lg transition-colors
-                       disabled:cursor-not-allowed"
-          >
-            {isSubmitting ? "Creating…" : "Create agent →"}
-          </button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }

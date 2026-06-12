@@ -3,31 +3,24 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useAuth } from "../auth/AuthContext";
 import { authApi } from "../api/auth";
 import { AuthLayout } from "../components/auth/AuthLayout";
-
-const schema = z.object({
-  email:    z.string().email("Enter a valid email"),
-  password: z.string().min(1, "Password is required"),
-});
-
-type FormData = z.infer<typeof schema>;
+import { authSchemas, type LoginFormData } from "../types/schemas";
 
 export function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const [serverError, setServerError]   = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+  } = useForm<LoginFormData>({ resolver: zodResolver(authSchemas.login) });
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = async (data: LoginFormData) => {
     setServerError(null);
     try {
       const res = await authApi.login(data);
@@ -92,8 +85,8 @@ export function Login() {
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               placeholder="••••••••"
-              className={`w-full bg-surface-raised border rounded-lg px-4 py-2.5
-                          text-sm text-white placeholder-white/20 pr-10
+              className={`w-full bg-surface-raised border rounded-lg px-4 py-2.5 pr-10
+                          text-sm text-white placeholder-white/20
                           focus:outline-none focus:ring-1 transition-colors
                           ${errors.password
                             ? "border-red-500/50 focus:ring-red-500/30"
@@ -102,11 +95,11 @@ export function Login() {
             />
             <button
               type="button"
-              onClick={() => setShowPassword((p) => !p)}
-              className="absolute right-3 top-1/2 -translate-y-1/2
-                         text-white/25 hover:text-white/50 transition-colors text-xs"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60
+                         focus:outline-none transition-colors"
             >
-              {showPassword ? "hide" : "show"}
+              {showPassword ? "Hide" : "Show"}
             </button>
           </div>
           {errors.password && (
@@ -114,25 +107,26 @@ export function Login() {
           )}
         </div>
 
-        {/* Submit */}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full mt-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50
-                     text-surface font-medium text-sm rounded-lg py-2.5
-                     transition-colors duration-150 disabled:cursor-not-allowed"
-        >
-          {isSubmitting ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
+        {/* Submit + Links */}
+        <div className="pt-2">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full bg-gradient-to-r from-amber-400 to-orange-400 text-black font-medium
+                       py-2.5 rounded-lg hover:shadow-lg hover:shadow-amber-400/20
+                       disabled:opacity-50 transition-all"
+          >
+            {isSubmitting ? "Signing in..." : "Sign in"}
+          </button>
+        </div>
 
-      {/* Switch to register */}
-      <p className="mt-6 text-center text-sm text-white/30">
-        Don't have an account?{" "}
-        <Link to="/register" className="text-amber-400 hover:text-amber-300 transition-colors">
-          Create workspace
-        </Link>
-      </p>
+        <p className="text-center text-sm text-white/40">
+          Don't have an account?{" "}
+          <Link to="/register" className="text-amber-400 hover:text-amber-300 transition-colors">
+            Create one
+          </Link>
+        </p>
+      </form>
     </AuthLayout>
   );
 }
