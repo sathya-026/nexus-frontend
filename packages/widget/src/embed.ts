@@ -21,13 +21,12 @@
  * bleed into the host page.
  */
 
-import { createElement }       from "react";
-import { createRoot }          from "react-dom/client";
-import { NexusWidget }         from "./Widget";
-import type { NexusWidgetProps } from "./Widget";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { NexusWidget } from "./Widget";
+import type { NexusWidgetProps } from "./types";
 
 function mount() {
-  // Locate this script tag to read its data attributes
   const script = (
     document.currentScript ??
     document.querySelector("script[data-agent-id]")
@@ -41,32 +40,29 @@ function mount() {
   const d = script.dataset;
 
   const props: NexusWidgetProps = {
-    agentId:        d.agentId        ?? "",
-    apiKey:         d.apiKey         ?? "",
-    apiBaseUrl:     d.apiBaseUrl,
-    agentName:      d.agentName,
+    agentId: d.agentId ?? "",
+    baseUrl: d.apiBaseUrl,
+    agentName: d.agentName,
     welcomeMessage: d.welcomeMessage,
-    primaryColor:   d.primaryColor,
-    position:       (d.position as NexusWidgetProps["position"]) ?? "bottom-right",
-    endUserId:      d.endUserId,
+    primaryColor: d.primaryColor,
+    position: (d.position as NexusWidgetProps["position"]) ?? "bottom-right",
+    endUserId: d.endUserId,
   };
 
-  if (!props.agentId || !props.apiKey) {
-    console.warn("[Nexus] data-agent-id and data-api-key are required.");
+  if (!props.agentId) {
+    console.warn("[Nexus] data-agent-id is required.");
     return;
   }
 
-  // Mount into an isolated container appended to <body>
   const host = document.createElement("div");
-  host.id    = "nexus-widget-root";
+  host.id = "nexus-widget-root";
   document.body.appendChild(host);
 
-  // Shadow DOM — completely isolates widget styles from the host page
   const shadow = host.attachShadow({ mode: "open" });
-  const mount  = document.createElement("div");
-  shadow.appendChild(mount);
+  const mountPoint = document.createElement("div");
+  shadow.appendChild(mountPoint);
 
-  createRoot(mount).render(createElement(NexusWidget, props));
+  createRoot(mountPoint).render(createElement(NexusWidget, props));
 }
 
 if (document.readyState === "loading") {

@@ -1,4 +1,10 @@
-// packages/widget/src/index.ts  — React component export
-export { NexusWidget }      from "./Widget";
-export type { NexusWidgetProps } from "./Widget";
-export type { ChatMessage } from "./useChat";
+// packages/widget/src/index.ts
+export { NexusWidget } from "./Widget";
+export type {
+  NexusWidgetProps,
+  ChatMessage,
+  UseChatOptions,
+  ChatPanelProps,
+  SseEvent,
+} from "./types";
+export { useChat } from "./useChat";
