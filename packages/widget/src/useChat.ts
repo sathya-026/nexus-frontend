@@ -1,18 +1,7 @@
 // packages/widget/src/useChat.ts
-import { useState, useCallback, useEffect, useRef } from "react";
-import type { ChatMessage, UseChatOptions, SseEvent } from "./types";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ChatMessage, SseEvent, UseChatOptions } from "./types";
 
-function storageKey(agentId: string) {
-  return `nexus_widget_session_${agentId}`;
-}
-
-function getOrCreateSessionId(agentId: string): string {
-  const existing = sessionStorage.getItem(storageKey(agentId));
-  if (existing) return existing;
-  const id = crypto.randomUUID();
-  sessionStorage.setItem(storageKey(agentId), id);
-  return id;
-}
 
 async function* parseSseStream(
   reader: ReadableStreamDefaultReader<Uint8Array>,
@@ -51,61 +40,31 @@ async function* parseSseStream(
   }
 }
 
-export function useChat({ agentId, baseUrl: BASE_URL, agentCoreUrl, endUserId }: UseChatOptions) {
+export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: BASE_URL, agentCoreUrl }: UseChatOptions) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [historyLoading, setHistoryLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [sessionToken, setSessionToken] = useState<string | null>(null);
 
-  const sessionIdRef = useRef<string>(getOrCreateSessionId(agentId));
   const abortRef = useRef<AbortController | null>(null);
 
   const initializeSession = useCallback(async () => {
-    abortRef.current?.abort();
-    setHistoryLoading(true);
     setError(null);
-
-    const controller = new AbortController();
-    abortRef.current = controller;
-
     try {
-      const sessionRes = await fetch(`${BASE_URL}/widget/session`, {
-        method: "POST",
-        signal: controller.signal,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          agentId,
-          sessionId: sessionIdRef.current,
-        }),
-      });
-
-      if (!sessionRes.ok) {
-        throw new Error(`HTTP ${sessionRes.status}`);
-      }
-
-      const sessionData = (await sessionRes.json()) as {
-        token: string;
-        expiresAt: string;
-      };
-
-      setSessionToken(sessionData.token);
-
       const historyRes = await fetch(`${BASE_URL}/chat/history`, {
         method: "POST",
-        signal: controller.signal,
+        credentials: 'include',
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionData.token}`,
+          Authorization: `Bearer ${widgetToken}`,
         },
         body: JSON.stringify({
           agentId,
-          sessionId: sessionIdRef.current,
+          sessionId,
         }),
       });
 
-      if(historyRes.status == 404) {
+      if (historyRes.status == 404) {
         setMessages([]);
         setConversationId(null);
         return;
@@ -126,37 +85,24 @@ export function useChat({ agentId, baseUrl: BASE_URL, agentCoreUrl, endUserId }:
       if (err.status != 404 && err?.name !== "AbortError") {
         setError("Error Loading History");
       }
-    } finally {
-      setHistoryLoading(false);
     }
-  }, [agentId]);
+  }, [agentId, sessionId]);
 
   useEffect(() => {
-    initializeSession();
-    return () => {
-      abortRef.current?.abort();
-    };
-  }, [initializeSession]);
+    if (sessionId) {
+      initializeSession();
+    }
+  }, [sessionId, initializeSession]);
 
   const cancel = useCallback(() => {
     abortRef.current?.abort();
     setIsLoading(false);
   }, []);
 
-  const reset = useCallback(() => {
-    abortRef.current?.abort();
-    setMessages([]);
-    setConversationId(null);
-    setError(null);
-    setIsLoading(false);
-    sessionIdRef.current = crypto.randomUUID();
-    setSessionToken(null);
-    initializeSession();
-  }, [initializeSession]);
 
   const send = useCallback(
     async (text: string) => {
-      if (!text.trim() || isLoading || !sessionToken) return;
+      if (!text.trim() || isLoading || !widgetToken) return;
 
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -172,19 +118,20 @@ export function useChat({ agentId, baseUrl: BASE_URL, agentCoreUrl, endUserId }:
         { id: userMsgId, role: "user", content: text.trim() },
       ]);
       setIsLoading(true);
-
+      console.log(accessType)
       try {
         const res = await fetch(`${agentCoreUrl}/chat`, {
           method: "POST",
           signal: controller.signal,
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${sessionToken}`,
+            Authorization: `Bearer ${widgetToken}`,
           },
           body: JSON.stringify({
             agent_id: agentId,
             message: text.trim(),
-            session_id: sessionIdRef.current,
+            session_id: sessionId,
+            access_type: accessType,
           }),
         });
 
@@ -236,17 +183,15 @@ export function useChat({ agentId, baseUrl: BASE_URL, agentCoreUrl, endUserId }:
         setIsLoading(false);
       }
     },
-    [agentId, endUserId, isLoading, sessionToken],
+    [agentId, isLoading, sessionId, widgetToken, accessType],
   );
 
   return {
     messages,
     isLoading,
-    historyLoading,
     error,
     conversationId,
     send,
-    reset,
     cancel,
   };
 }

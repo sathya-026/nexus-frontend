@@ -1,56 +1,63 @@
-// packages/widget/src/ChatPanel.tsx
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import { MarkdownMessage } from "./MarkdownMessage";
 import type { ChatMessage, ChatPanelProps } from "./types";
 
+// ─── Typing indicator ─────────────────────────────────────────────────────────
+
 function TypingIndicator({ color, agentName }: { color: string; agentName: string }) {
   return (
-    <div className="flex items-start gap-3">
-      <div
-        style={{ background: color, flexShrink: 0 }}
-        className="w-7 h-7 rounded-full flex items-center justify-center
-                   text-white text-xs font-semibold mt-0.5"
-      >
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+      <div style={{
+        background: color, flexShrink: 0,
+        width: 28, height: 28, borderRadius: "50%",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        color: "#fff", fontSize: 12, fontWeight: 600, marginTop: 2,
+      }}>
         {agentName[0].toUpperCase()}
       </div>
-      <div className="flex items-end gap-1 pt-2.5">
+      <div style={{ display: "flex", alignItems: "flex-end", gap: 4, paddingTop: 10 }}>
         {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            style={{
-              display: "block",
-              width: 6, height: 6,
-              borderRadius: "50%",
-              background: color,
-              opacity: 0.55,
-              animation: `nexusBounce 1.2s ease-in-out ${i * 0.2}s infinite`,
-            }}
-          />
+          <span key={i} style={{
+            display: "block", width: 6, height: 6, borderRadius: "50%",
+            background: color, opacity: 0.55,
+            animation: `nexusBounce 1.2s ease-in-out ${i * 0.2}s infinite`,
+          }} />
         ))}
       </div>
     </div>
   );
 }
 
+// ─── Message bubble ───────────────────────────────────────────────────────────
+
 function MessageBubble({
-  msg,
-  primaryColor,
-  agentName,
+  msg, primaryColor, agentName,
 }: {
-  msg: ChatMessage;
-  primaryColor: string;
-  agentName: string;
+  msg: ChatMessage; primaryColor: string; agentName: string;
 }) {
-  const isUser = msg.role === "user";
-  if (!msg.content) return <Fragment />;
-  if (isUser) {
+  if (!msg.content) return null;
+
+  if (msg.role === "user") {
     return (
-      <div className="flex justify-end">
-        <div
-          style={{ background: primaryColor }}
-          className="max-w-[75%] px-4 py-2.5 rounded-2xl rounded-br-sm
-                     text-white text-sm leading-relaxed"
-        >
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <div style={{
+          background: primaryColor,
+          maxWidth: "75%",
+          padding: "10px 16px",
+          borderRadius: "18px",
+          borderBottomRightRadius: 4,
+          color: "#fff",
+          fontSize: 14,
+          lineHeight: 1.65,
+          wordBreak: "break-word",
+        }}>
           {msg.content}
         </div>
       </div>
@@ -58,26 +65,27 @@ function MessageBubble({
   }
 
   return (
-    <div className="flex items-start gap-3">
-      {/* Avatar */}
-      <div
-        style={{ background: primaryColor, flexShrink: 0 }}
-        className="w-7 h-7 rounded-full flex items-center justify-center
-                   text-white text-xs font-semibold mt-0.5"
-      >
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+      <div style={{
+        background: primaryColor, flexShrink: 0,
+        width: 28, height: 28, borderRadius: "50%",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        color: "#fff", fontSize: 12, fontWeight: 600, marginTop: 2,
+      }}>
         {agentName[0].toUpperCase()}
       </div>
-      {/* Bubble-free content */}
-      <div
-        style={{ color: "var(--nx-text)" }}
-        className="flex-1 text-sm leading-relaxed pt-0.5 min-w-0"
-      >
+      <div style={{
+        flex: 1, minWidth: 0,
+        fontSize: 14, lineHeight: 1.65, paddingTop: 2,
+        color: "var(--nx-text)",
+      }}>
         <MarkdownMessage content={msg.content} />
       </div>
     </div>
   );
 }
 
+// ─── Main component ───────────────────────────────────────────────────────────
 export function ChatPanel({
   agentName,
   messages,
@@ -91,29 +99,130 @@ export function ChatPanel({
   onToggleFullView,
 }: ChatPanelProps & { isFullView: boolean; onToggleFullView: () => void }) {
   const [draft, setDraft] = useState("");
+  const [inputFocused, setInputFocused] = useState(false);
+  const [hoveredBtn, setHoveredBtn] = useState<string | null>(null);
+  const [showScrollBtn, setShowScrollBtn] = useState(false);
+
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const isInitial = messages.length === 0;
+  const canSend = !!draft.trim() && !isLoading;
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading]);
+    if (!isInitial) bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isLoading, isInitial]);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+  useEffect(() => { inputRef.current?.focus(); }, []);
+
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setShowScrollBtn(el.scrollHeight - el.scrollTop - el.clientHeight > 120);
+  };
 
   const submit = () => {
-    if (!draft.trim() || isLoading) return;
+    if (!canSend) return;
     onSend(draft);
     setDraft("");
+    if (inputRef.current) inputRef.current.style.height = "auto";
   };
 
   const handleKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      submit();
-    }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); }
   };
+
+  // ── Style helpers ──────────────────────────────────────────────────────────
+
+  const ctrlBtn = (id: string): CSSProperties => ({
+    padding: 8,
+    background: hoveredBtn === id ? "var(--nx-surface)" : "transparent",
+    border: "none",
+    borderRadius: 8,
+    color: "var(--nx-text-muted)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
+    transition: "background 0.15s",
+  });
+
+  // ── Shared input box — rendered in both welcome and chat screens ───────────
+
+  const inputBox = (
+    <div style={{
+      position: "relative",
+      width: "100%",
+      maxWidth: isFullView ? 720 : "none",
+      margin: "0 auto",
+    }}>
+      <textarea
+        ref={inputRef}
+        rows={1}
+        value={draft}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          e.target.style.height = "auto";
+          e.target.style.height = `${Math.min(e.target.scrollHeight, 100)}px`;
+        }}
+        onKeyDown={handleKey}
+        onFocus={() => setInputFocused(true)}
+        onBlur={() => setInputFocused(false)}
+        placeholder="Type a message…"
+        disabled={isLoading}
+        style={{
+          display: "block",
+          width: "100%",
+          boxSizing: "border-box",
+          resize: "none",
+          minHeight: 44,
+          maxHeight: 100,
+          overflowY: "auto",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+          padding: "10px 52px 10px 14px",
+          border: `1px solid ${inputFocused ? primaryColor : "var(--nx-border)"}`,
+          borderRadius: 12,
+          background: "var(--nx-bg)",
+          color: "var(--nx-text)",
+          fontSize: 14,
+          fontFamily: "inherit",
+          outline: "none",
+          boxShadow: "0 1px 4px rgba(0,0,0,0.07)",
+          transition: "border-color 0.15s",
+          opacity: isLoading ? 0.4 : 1,
+        }}
+      />
+      <button
+        onClick={submit}
+        disabled={!canSend}
+        aria-label="Send message"
+        style={{
+          position: "absolute",
+          right: 6, bottom: 6,
+          width: 32, height: 32,
+          borderRadius: 8,
+          border: "none",
+          background: canSend ? primaryColor : "var(--nx-surface)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          cursor: canSend ? "pointer" : "not-allowed",
+          opacity: canSend ? 1 : 0.4,
+          transition: "background 0.15s",
+        }}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+          fill={canSend ? "white" : "var(--nx-text-muted)"} viewBox="0 0 16 16"
+        >
+          <path fillRule="evenodd" d="M8 12a.5.5 0 0 0 .5-.5V5.707l2.146 2.147a.5.5 0 0 0 .708-.708l-3-3a.5.5 0 0 0-.708 0l-3 3a.5.5 0 1 0 .708.708L7.5 5.707V11.5a.5.5 0 0 0 .5.5" />
+        </svg>
+      </button>
+    </div>
+  );
+
+  // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
     <>
@@ -122,49 +231,65 @@ export function ChatPanel({
           0%, 80%, 100% { transform: translateY(0); }
           40%            { transform: translateY(-5px); }
         }
-        button {
-          cursor: pointer;
+        @keyframes nexusFadeUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
       `}</style>
 
       <div
-        style={{
-          fontFamily: "system-ui, -apple-system, sans-serif",
-          position: "relative",
-          background: "var(--nx-bg)",
-          borderColor: isFullView ? "none" : "var(--nx-border)",
-        }}
-        className={`flex flex-col overflow-hidden shadow-2xl h-full ${isFullView ? "" : "rounded-2xl border"
-          }`}
         role="dialog"
         aria-label={`${agentName} chat`}
+        style={{
+          position: "relative",
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+        }}
       >
-        {/* Header — hidden in full view */}
+
+        {/* ── Header (widget mode) ──────────────────────────────────────────── */}
         {!isFullView && (
-          <div
-            style={{ background: "var(--nx-bg)", borderBottom: "1px solid var(--nx-border)" }}
-            className="flex items-center justify-between px-4 py-3 shrink-0"
-          >
-            <div className="flex items-center gap-2.5">
-              <div className={"w-2 h-2 rounded-full bg-[var(--nx-text)]/40"} />
-              <span style={{ color: primaryColor }} className="text-sm font-medium">{agentName}</span>
+          <div style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "12px 16px",
+            flexShrink: 0,
+            background: "var(--nx-bg)",
+            borderBottom: "1px solid var(--nx-border)",
+          }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{
+                width: 8, height: 8, borderRadius: "50%",
+                background: "var(--nx-text)", opacity: 0.4,
+              }} />
+              <span style={{ color: primaryColor, fontSize: 14, fontWeight: 500 }}>
+                {agentName}
+              </span>
             </div>
-            <div className="flex items-center gap-1">
+            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
               <button
                 onClick={onToggleFullView}
                 aria-label="Expand to full view"
-                className="nexus-ctrl-btn p-2"
+                onMouseEnter={() => setHoveredBtn("expand")}
+                onMouseLeave={() => setHoveredBtn(null)}
+                style={ctrlBtn("expand")}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
                 </svg>
               </button>
               <button
                 onClick={onClose}
                 aria-label="Close chat"
-                className="nexus-ctrl-btn p-2"
+                onMouseEnter={() => setHoveredBtn("close")}
+                onMouseLeave={() => setHoveredBtn(null)}
+                style={ctrlBtn("close")}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="M18 6 6 18M6 6l12 12" />
                 </svg>
               </button>
@@ -172,144 +297,198 @@ export function ChatPanel({
           </div>
         )}
 
+        {/* ── Full-view floating controls ───────────────────────────────────── */}
         {isFullView && (
-          <div className="absolute top-4 right-4 flex items-center gap-2" style={{ zIndex: 10 }}>
+          <div style={{
+            position: "absolute", top: 16, right: 16,
+            display: "flex", alignItems: "center", gap: 8, zIndex: 10,
+          }}>
             <button
               onClick={onToggleFullView}
               aria-label="Exit full view"
-              className="nexus-ctrl-btn p-2"
+              onMouseEnter={() => setHoveredBtn("shrink")}
+              onMouseLeave={() => setHoveredBtn(null)}
+              style={ctrlBtn("shrink")}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
               </svg>
             </button>
             <button
               onClick={onClose}
-              aria-label="Close chat"
-              className="nexus-ctrl-btn p-2"
+              aria-label="Close"
+              onMouseEnter={() => setHoveredBtn("close-full")}
+              onMouseLeave={() => setHoveredBtn(null)}
+              style={ctrlBtn("close-full")}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
           </div>
         )}
-        <div className="flex-1 overflow-y-auto"
-          style={{ minHeight: 0, background: "var(--nx-bg)" }}>
-          <div className="space-y-3 p-2"
-            style={isFullView ? { maxWidth: 720, margin: "0 auto" } : undefined}
-          >
-            {messages.length === 0 && (
-              <div className="flex items-start gap-3">
-                <div
-                  style={{ background: primaryColor, flexShrink: 0 }}
-                  className="w-7 h-7 rounded-full flex items-center justify-center
-                   text-white text-xs font-semibold mt-0.5"
-                >
-                  {agentName[0].toUpperCase()}
-                </div>
-                <p style={{ color: "var(--nx-text)" }} className="flex-1 text-sm leading-relaxed pt-0.5">
-                  {welcomeMessage}
-                </p>
-              </div>
-            )}
 
-            {messages.map((msg, i) => {
-              const prev = messages[i - 1];
-              // Separator between an assistant reply and the next user message
-              const showDivider = i > 0 && prev.role === "assistant" && msg.role === "user";
-              return (
-                <Fragment key={msg.id}>
-                  {showDivider && (
-                    <hr style={{ border: "none", borderTop: "1px solid var(--nx-border)", margin: "1rem 0" }} />
-                  )}
-                  <MessageBubble msg={msg} primaryColor={primaryColor} agentName={agentName} />
-                </Fragment>
-              );
-            })}
+        {/* ── Welcome screen (no messages) ──────────────────────────────────── */}
+        {isInitial && (
+          <div style={{
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: isFullView ? "60px 40px 48px" : "32px 20px 24px",
+            animation: "nexusFadeUp 0.25s ease",
+          }}>
 
-            {isLoading && <TypingIndicator color={primaryColor} agentName={agentName} />}
+            {/* Avatar */}
+            <div style={{
+              width: isFullView ? 72 : 60,
+              height: isFullView ? 72 : 60,
+              borderRadius: 18,
+              background: primaryColor,
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: isFullView ? 28 : 24,
+              fontWeight: 700,
+              marginBottom: 22,
+              boxShadow: "0 8px 28px rgba(0,0,0,0.15)",
+            }}>
+              {agentName[0].toUpperCase()}
+            </div>
 
-            {error && (
-              <p className="text-center text-xs py-1" style={{ color: "var(--nx-error)" }}>
-                {error}
-              </p>
-            )}
+            {/* Greeting */}
+            <h2 style={{
+              margin: "0 0 10px",
+              fontSize: isFullView ? 32 : 22,
+              fontWeight: 700,
+              color: "var(--nx-text)",
+              textAlign: "center",
+              letterSpacing: "-0.4px",
+              lineHeight: 1.2,
+            }}>
+              Hi, I'm {agentName} 👋
+            </h2>
 
-            <div ref={bottomRef} />
+            {/* Welcome message */}
+            <p style={{
+              margin: "0 0 36px",
+              fontSize: isFullView ? 16 : 14,
+              color: "var(--nx-text-muted)",
+              textAlign: "center",
+              lineHeight: 1.7,
+              maxWidth: isFullView ? 500 : 260,
+            }}>
+              {welcomeMessage}
+            </p>
+
+            {/* Input centered here in welcome mode */}
+            <div style={{ width: "100%", maxWidth: isFullView ? 640 : "none" }}>
+              {inputBox}
+            </div>
+
+            <p style={{
+              margin: "10px 0 0",
+              fontSize: 11,
+              color: "var(--nx-text-muted)",
+              opacity: 0.5,
+            }}>
+              Enter to send · Shift+Enter for new line
+            </p>
           </div>
-        </div>
+        )}
 
-        <div
-          style={{
-            background: "var(--nx-bg)",
-            borderColor: isFullView ? "none" : "var(--nx-border)",
-          }}
-          className={`${!isFullView && 'border-t'} shrink-0 px-2.5`}
-        >
-          <div
-            className="relative w-full mx-auto flex items-center shadow rounded-xl"
-            style={{ maxWidth: isFullView ? 720 : "none", marginBottom: isFullView ? 20 : 12, marginTop: isFullView ? 0 : 10 }}
-          >
-            <textarea
-              ref={inputRef}
-              rows={1}
-              value={draft}
-              onChange={(e) => {
-                setDraft(e.target.value);
-
-                // auto-grow
-                e.target.style.height = "auto";
-                e.target.style.height = `${Math.min(e.target.scrollHeight, 100)}px`;
-              }}
-              onKeyDown={handleKey}
-              placeholder="Type a message…"
-              disabled={isLoading}
-              style={{
-                resize: "none",
-                minHeight: 44,
-                maxHeight: 100,
-                overflowY: "auto",
-                paddingRight: 52, // room for send button
-              }}
-              className="nexus-input w-full border rounded-xl px-3 py-2.5 text-sm
-                 transition-colors disabled:opacity-40"
-            />
-
-            <button
-              onClick={submit}
-              disabled={!draft.trim() || isLoading}
-              aria-label="Send message"
-              style={{
-                position: "absolute",
-                right: 6,
-                bottom: 6,
-                background: draft.trim() && !isLoading
-                  ? primaryColor
-                  : "var(--nx-surface)",
-              }}
-              className="w-8 h-8 rounded-lg flex items-center justify-center
-                 transition-colors disabled:opacity-40
-                 disabled:cursor-not-allowed"
+        {/* ── Chat screen (has messages) ────────────────────────────────────── */}
+        {!isInitial && (
+          <>
+            <div
+              ref={scrollRef}
+              onScroll={handleScroll}
+              style={{ flex: 1, overflowY: "auto", minHeight: 0, background: "var(--nx-bg)" }}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill={draft.trim() && !isLoading ? "white" : "var(--nx-text-muted)"} viewBox="0 0 16 16">
-                <path fillRule="evenodd" d="M8 12a.5.5 0 0 0 .5-.5V5.707l2.146 2.147a.5.5 0 0 0 .708-.708l-3-3a.5.5 0 0 0-.708 0l-3 3a.5.5 0 1 0 .708.708L7.5 5.707V11.5a.5.5 0 0 0 .5.5" />
-              </svg>
-              {/* <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke={draft.trim() && !isLoading ? "white" : "var(--nx-text-muted)"}
-                strokeWidth="2"
-                strokeLinecap="round"
+              <div style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 12,
+                padding: 8,
+                maxWidth: isFullView ? 720 : "none",
+                margin: "0 auto",
+              }}>
+                {messages.map((msg, i) => {
+                  const prev = messages[i - 1];
+                  const showDivider = i > 0 && prev.role === "assistant" && msg.role === "user";
+                  return (
+                    <Fragment key={msg.id}>
+                      {showDivider && (
+                        <hr style={{
+                          border: "none",
+                          borderTop: "1px solid var(--nx-border)",
+                          margin: "8px 0",
+                        }} />
+                      )}
+                      <MessageBubble msg={msg} primaryColor={primaryColor} agentName={agentName} />
+                    </Fragment>
+                  );
+                })}
+
+                {isLoading && <TypingIndicator color={primaryColor} agentName={agentName} />}
+
+                {error && (
+                  <p style={{
+                    textAlign: "center", fontSize: 12,
+                    padding: "4px 0", color: "var(--nx-error)",
+                  }}>
+                    {error}
+                  </p>
+                )}
+
+                <div ref={bottomRef} />
+              </div>
+            </div>
+
+            {/* Scroll-to-bottom button */}
+            {showScrollBtn && (
+              <button
+                onClick={() => bottomRef.current?.scrollIntoView({ behavior: "smooth" })}
+                aria-label="Scroll to bottom"
+                style={{
+                  position: "absolute",
+                  bottom: 90, left: "50%",
+                  transform: "translateX(-50%)",
+                  width: 30, height: 30,
+                  borderRadius: "50%",
+                  background: "var(--nx-bg)",
+                  border: "1px solid var(--nx-border)",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  cursor: "pointer",
+                  color: "var(--nx-text)",
+                  opacity: 0.85,
+                  zIndex: 5,
+                }}
               >
-                <path d="m22 2-7 20-4-9-9-4Z" />
-                <path d="M22 2 11 13" />
-              </svg> */}
-            </button>
-          </div>
-        </div>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  <path d="M12 5v14M5 12l7 7 7-7" />
+                </svg>
+              </button>
+            )}
+
+            {/* Input pinned to bottom in chat mode */}
+            <div style={{
+              flexShrink: 0,
+              background: "var(--nx-bg)",
+              borderTop: isFullView ? "none" : "1px solid var(--nx-border)",
+              padding: isFullView ? "0 10px 20px" : "10px 10px 12px",
+            }}>
+              {inputBox}
+            </div>
+          </>
+        )}
+
       </div>
     </>
   );

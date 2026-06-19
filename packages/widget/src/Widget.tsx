@@ -1,8 +1,15 @@
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChatPanel } from "./ChatPanel";
+import { EmailGate } from "./EmailGate";
+import {
+  clearStoredToken,
+  getOrCreateSessionId,
+  readStoredToken,
+  storeToken,
+} from "./session";
+import { resolveTokens, tokensToVars } from "./theme";
+import { AgentConfig, NexusWidgetProps } from "./types";
 import { useChat } from "./useChat";
-import { NexusWidgetProps } from "./types";
-import { resolveTokens, tokensToVars, type ThemeName } from "./theme";
 
 export function NexusWidget({
   agentId,
@@ -10,17 +17,119 @@ export function NexusWidget({
   baseUrl,
   agentCoreUrl,
   primaryColor = "#6366f1",
-  welcomeMessage = "Hi! How can I help you?",
+  welcomeMessage = "How can I help you?",
   position = "bottom-right",
   theme = "dark",
 }: NexusWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isFullView, setIsFullView] = useState(false);
 
+  // ──────────────────────────────────────────────────────────────────────
+  // IDENTITY & SESSION — owned entirely here so useChat is a dumb consumer.
+  //
+  //   sessionId    anonymous conversation pointer. EVERY chat request needs
+  //                one, public or private. Created once per agent.
+  //   widgetToken  proof of OTP verification. Only applies to private
+  //                agents. null → show EmailGate. set → skip to chat.
+  // ──────────────────────────────────────────────────────────────────────
+
+  const [agentConfig, setAgentConfig] = useState<AgentConfig>();
+  const [configLoaded, setConfigLoaded] = useState(false);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [widgetToken, setWidgetToken] = useState<string | null>(null);
+
+  const isPrivate = agentConfig?.accessType === "private";
+  const showGate = configLoaded && isPrivate && !widgetToken;
+  const showChat = configLoaded && (!isPrivate || !!widgetToken);
+
+  const initSession = async () => {
+    try {
+      const sessionRes = await fetch(`${baseUrl}/widget/session`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: 'include',
+        body: JSON.stringify({
+          agentId,
+          sessionId,
+        }),
+      });
+
+      if (!sessionRes.ok) {
+        throw new Error(`HTTP ${sessionRes.status}`);
+      }
+
+      const sessionData = (await sessionRes.json()) as {
+        token: string;
+        expiresAt: string;
+      };
+
+      handleAuthenticated(sessionData.token, sessionData.expiresAt);
+    } catch (err: any) {
+      console.log(err)
+    }
+  }
+
+  // Session id has no server dependency — resolve it immediately.
+  useEffect(() => {
+    setSessionId(getOrCreateSessionId(agentId));
+  }, [agentId]);
+
+  // Config tells us public vs private. Token restore only matters for
+  // private, so it's nested here rather than a second effect racing this one.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadConfig() {
+      const resp = await fetch(`${baseUrl}/agents/${agentId}/widget-config`);
+      const config = await resp.json();
+      if (cancelled) return;
+
+      setAgentConfig(config);
+      const lsToken = readStoredToken(agentId);
+      if (lsToken) {
+        setWidgetToken(lsToken);
+        setConfigLoaded(true);
+        return;
+      }
+      if (config.accessType === "public") {
+        await initSession();
+      }
+      setConfigLoaded(true);
+    }
+
+    if (sessionId) {
+      loadConfig();
+    }
+    return () => { cancelled = true; };
+  }, [agentId, baseUrl, sessionId]);
+
+  // EmailGate calls this on successful OTP verification.
+  function handleAuthenticated(token: string, expiresAt: string) {
+    storeToken(agentId, token, expiresAt);
+    setWidgetToken(token);
+  }
+
+  // useChat calls this when the agent core 401s. Same sessionId stays in
+  // place, so re-verifying continues the same conversation, not a new one.
+  function handleSessionExpired() {
+    clearStoredToken(agentId);
+    setWidgetToken(null);
+  }
+
+  // ──────────────────────────────────────────────────────────────────────
+
   const [tokens, setTokens] = useState(() => resolveTokens(theme));
 
   const ref = useRef<HTMLDivElement>(null);
-  const { messages, isLoading, error, send, reset, cancel } = useChat({ agentId, baseUrl, agentCoreUrl });
+  const { messages, isLoading, error, send, cancel } = useChat({
+    agentId,
+    accessType: agentConfig?.accessType,
+    baseUrl,
+    agentCoreUrl,
+    sessionId,
+    widgetToken,
+    onSessionExpired: handleSessionExpired,
+  });
 
   const isRight = position !== "bottom-left";
 
@@ -103,13 +212,13 @@ export function NexusWidget({
                   position: "absolute",
                   top: 10,
                   bottom: 10,
-                  width: 380,              
+                  width: 380,
                   opacity: 1,
                   [isRight ? "right" : "left"]: 10,
                   pointerEvents: "auto",
                   transition: "all 0.28s cubic-bezier(0.34, 1.45, 0.64, 1)",
                 }
-                : {                    
+                : {
                   position: "absolute",
                   [isRight ? "right" : "left"]: 20,
                   bottom: 88,
@@ -124,18 +233,41 @@ export function NexusWidget({
                 }
           }
         >
-          {isOpen && <ChatPanel
-            agentName={agentName ?? 'Assistant'}
-            messages={messages}
-            isLoading={isLoading}
-            error={error ?? null}
-            primaryColor={primaryColor}
-            welcomeMessage={welcomeMessage}
-            onSend={send}
-            onReset={reset}
-            onClose={handleClose}
-            onToggleFullView={() => setIsFullView((prev) => !prev)}
-            isFullView={isFullView} />}
+          <div style={{
+            position: "relative",
+            display: "flex",
+            flexDirection: "column",
+            height: "100%",
+            overflow: "hidden",
+            fontFamily: "system-ui, -apple-system, sans-serif",
+            background: "var(--nx-bg)",
+            border: isFullView ? "none" : "1px solid var(--nx-border)",
+            borderRadius: isFullView ? 0 : 16,
+            boxShadow: isFullView ? "none" : "0 25px 50px -12px rgba(0,0,0,0.25)",
+          }}>
+            {showGate && baseUrl && (
+              <EmailGate
+                agentId={agentId}
+                sessionId={sessionId}
+                agentName={agentConfig!.name}
+                primaryColor={agentConfig!.widgetConfig?.primaryColor ?? '#2563EB'}
+                apiUrl={baseUrl}
+                onAuthenticated={handleAuthenticated}
+              />
+            )}
+
+            {showChat && isOpen && <ChatPanel
+              agentName={agentName ?? 'Assistant'}
+              messages={messages}
+              isLoading={isLoading}
+              error={error ?? null}
+              primaryColor={primaryColor}
+              welcomeMessage={welcomeMessage}
+              onSend={send}
+              onClose={handleClose}
+              onToggleFullView={() => setIsFullView((prev) => !prev)}
+              isFullView={isFullView} />}
+          </div>
         </div>
 
         {/* ── Launcher Bubble ── */}
@@ -158,18 +290,12 @@ export function NexusWidget({
             alignItems: "center",
             justifyContent: "center",
             boxShadow: "0 4px 20px rgba(0, 0, 0, 0.28)",
-            pointerEvents: "auto",
+            pointerEvents: isOpen ? "none" : "auto",
             opacity: isOpen ? 0 : 1,
             transform: isOpen ? "scale(0.5)" : "scale(1)",
           }}
         >
-          {/*
-           * Two icons occupy the same space and cross-fade.
-           * Chat icon fades in when closed; X fades in when open.
-           */}
           <span style={{ position: "relative", width: 40, height: 40 }}>
-
-            {/* Chat bubble icon — visible when panel is closed */}
             <span
               style={{
                 position: "absolute",
@@ -184,21 +310,15 @@ export function NexusWidget({
             >
               <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="256" cy="256" r="220" fill="#6366f1" />
-
                 <rect x="156" y="150" width="200" height="170" rx="36" fill="white" />
-
                 <line x1="256" y1="120" x2="256" y2="150"
                   stroke="white" strokeWidth="10" strokeLinecap="round" />
                 <circle cx="256" cy="105" r="14" fill="white" />
-
                 <circle cx="210" cy="220" r="18" fill="#6366f1" />
                 <circle cx="302" cy="220" r="18" fill="#6366f1" />
-
                 <rect x="206" y="265" width="100" height="16" rx="8" fill="#6366f1" />
-
                 <rect x="132" y="205" width="24" height="60" rx="12" fill="white" />
                 <rect x="356" y="205" width="24" height="60" rx="12" fill="white" />
-
                 <path d="M180 340
            h152
            a24 24 0 0 1 24 24
@@ -212,7 +332,6 @@ export function NexusWidget({
            v-20
            a24 24 0 0 1 24 -24z"
                   fill="white" />
-
                 <circle cx="220" cy="374" r="8" fill="#6366f1" />
                 <circle cx="256" cy="374" r="8" fill="#6366f1" />
                 <circle cx="292" cy="374" r="8" fill="#6366f1" />

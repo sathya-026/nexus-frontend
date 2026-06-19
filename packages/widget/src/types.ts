@@ -9,9 +9,12 @@ export interface ChatMessage {
 
 export interface UseChatOptions {
   agentId: string;
+  accessType?: string;
+  widgetToken: string | null;
+  sessionId: string | null;
   baseUrl?: string;
   agentCoreUrl?: string;
-  endUserId?: string;
+  onSessionExpired?: () => void;
 }
 
 export type SseEvent =
@@ -40,6 +43,18 @@ export interface ChatPanelProps {
   primaryColor: string;
   welcomeMessage: string;
   onSend: (text: string) => void;
-  onReset: () => void;
   onClose: () => void;
+}
+
+export interface WidgetConfig {
+  primaryColor?: string;
+  position?: 'bottom-right' | 'bottom-left';
+  welcomeMessage?: string;
+  agentName?: string;
+}
+
+export interface AgentConfig {
+  name: string;
+  accessType: "public" | "private";
+  widgetConfig: WidgetConfig;
 }
