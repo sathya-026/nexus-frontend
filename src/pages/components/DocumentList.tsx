@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Document } from "../../types";
 import { DocumentActionsModal } from "./DocumentActionsModal";
+import { useRole } from "../../hooks/useRole";
 
 interface Props {
   documents: Document[];
@@ -11,14 +12,15 @@ interface Props {
 }
 
 const STATUS: Record<Document["status"], { cls: string; icon: string; spin?: boolean }> = {
-  pending:  { cls: "bg-amber-500/10 text-amber-400",      icon: "ti-clock"         },
-  indexing: { cls: "bg-blue-500/10 text-blue-400",        icon: "ti-refresh", spin: true },
-  indexed:  { cls: "bg-emerald-500/10 text-emerald-400",  icon: "ti-check"         },
-  failed:   { cls: "bg-red-500/10 text-red-400",          icon: "ti-alert-circle"  },
+  pending: { cls: "bg-amber-500/10 text-amber-400", icon: "ti-clock" },
+  indexing: { cls: "bg-blue-500/10 text-blue-400", icon: "ti-refresh", spin: true },
+  indexed: { cls: "bg-emerald-500/10 text-emerald-400", icon: "ti-check" },
+  failed: { cls: "bg-red-500/10 text-red-400", icon: "ti-alert-circle" },
 };
 
 export function DocumentList({ documents, isLoading, onDelete, onUpdateDescription }: Props) {
   const [activeDoc, setActiveDoc] = useState<Document | null>(null);
+  const { canEditDocuments } = useRole();
 
   if (isLoading) {
     return (
@@ -50,7 +52,7 @@ export function DocumentList({ documents, isLoading, onDelete, onUpdateDescripti
           onUpdateDescription={onUpdateDescription}
         />
       )}
-      
+
 
       <div className="space-y-2">
         {documents.map((doc) => {
@@ -84,6 +86,7 @@ export function DocumentList({ documents, isLoading, onDelete, onUpdateDescripti
               <button
                 onClick={() => setActiveDoc(doc)}
                 aria-label={`Manage ${doc.name}`}
+                disabled={!canEditDocuments}
                 className="shrink-0 p-1.5 text-white/15 hover:text-white/60
                            hover:bg-white/5 rounded-lg transition-colors
                            opacity-0 group-hover:opacity-100 cursor-pointer"

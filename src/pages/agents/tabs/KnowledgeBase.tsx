@@ -7,11 +7,14 @@ import { UploadZone } from "../../components/UploadZone";
 import { DocumentList } from "../../components/DocumentList";
 import { UploadModal } from "../../components/UploadModal";
 import { useToast } from "../../../hooks/useToast";
+import { useRole } from "../../../hooks/useRole";
 
 type Ctx = { agent: Agent };
 
 export function KnowledgeBase() {
   const { agent } = useOutletContext<Ctx>();
+  const { canEditDocuments } = useRole();
+
   const toast = useToast();
   const { data: documents = [], isLoading } = useDocuments(agent.id);
   const deleteMutation = useDeleteDocument(agent.id);
@@ -111,7 +114,7 @@ export function KnowledgeBase() {
       <div className="max-w-2xl space-y-8">
 
         {/* ── Section 1: Upload ── */}
-        <section>
+        {canEditDocuments && <section>
           <h2 className="text-white text-sm font-medium mb-1">Upload documents</h2>
           <p className="text-white/30 text-xs mb-4">
             PDF, TXT, and DOCX files are chunked and vector-indexed for RAG retrieval.
@@ -126,7 +129,7 @@ export function KnowledgeBase() {
               ))}
             </div>
           )}
-        </section>
+        </section>}
 
         {/* Divider */}
         <div className="border-t border-surface-border" />

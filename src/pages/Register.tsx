@@ -1,10 +1,9 @@
 // src/pages/Register.tsx
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { authApi } from "../api/auth";
 import { AuthLayout } from "../components/auth/AuthLayout";
 import { authSchemas, type RegisterFormData } from "../types/schemas";
 
@@ -34,13 +33,13 @@ const inputClass = (hasError: boolean) =>
    text-sm text-white placeholder-white/20
    focus:outline-none focus:ring-1 transition-colors
    ${hasError
-     ? "border-red-500/50 focus:ring-red-500/30"
-     : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
-   }`;
+    ? "border-red-500/50 focus:ring-red-500/30"
+    : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
+  }`;
 
 export function Register() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { register: registerUser } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -55,12 +54,7 @@ export function Register() {
   const onSubmit = async ({ name, email, password }: RegisterFormData) => {
     setServerError(null);
     try {
-      const res = await authApi.register({
-        organizationName: name,
-        email,
-        password,
-      });
-      login(res);
+      await registerUser(name, email, password);
       navigate("/agents");
     } catch (err: any) {
       setServerError(

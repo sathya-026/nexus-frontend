@@ -1,19 +1,29 @@
 // src/pages/agents/AgentDetail.tsx
+import { useMemo } from "react";
 import { NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
 import { useAgent } from "../../hooks/useAgents";
+import { useRole } from "../../hooks/useRole";
 
 const TABS = [
-  {to: "test",      label: "Test panel",     icon: "ti-message-circle" },
-  { to: "knowledge", label: "Knowledge base", icon: "ti-files"    },
-  { to: "tools",     label: "Tools",          icon: "ti-plug"      },
-  { to: "embed",     label: "Embed",          icon: "ti-code"      },
-  { to: "settings",  label: "Settings",       icon: "ti-settings"  },
+  { to: "test", label: "Test panel", icon: "ti-message-circle" },
+  { to: "knowledge", label: "Knowledge base", icon: "ti-files" },
+  { to: "tools", label: "Tools", icon: "ti-plug" },
+  { to: "embed", label: "Embed", icon: "ti-code" },
+  { to: "settings", label: "Settings", icon: "ti-settings" },
 ];
 
 export function AgentDetail() {
-  const { id }     = useParams<{ id: string }>();
-  const navigate   = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { canManageAgents, canManageTools } = useRole();
   const { data: agent, isLoading } = useAgent(id!);
+
+  const updatedTabs = useMemo(() => {
+    if (!canManageAgents) {
+      return TABS.filter((t) => t.to != 'settings' && t.to != 'embed')
+    }
+    return TABS;
+  }, [canManageAgents, canManageTools])
 
   if (isLoading) {
     return (
@@ -25,6 +35,7 @@ export function AgentDetail() {
   }
 
   if (!agent) return null;
+
 
   return (
     <div className="flex flex-col min-h-full">
@@ -42,27 +53,25 @@ export function AgentDetail() {
 
         <div className="flex items-center gap-3 mb-5">
           <h1 className="text-white font-medium text-xl">{agent.name}</h1>
-          <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${
-            agent.isActive
-              ? "bg-emerald-500/10 text-emerald-400"
-              : "bg-white/5 text-white/25"
-          }`}>
+          <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${agent.isActive
+            ? "bg-emerald-500/10 text-emerald-400"
+            : "bg-white/5 text-white/25"
+            }`}>
             {agent.isActive ? "Active" : "Inactive"}
           </span>
         </div>
 
         {/* Tab nav */}
         <nav className="flex gap-0.5 -mb-px" role="tablist">
-          {TABS.map(({ to, label, icon }) => (
+          {updatedTabs.map(({ to, label, icon }) => (
             <NavLink
               key={to}
               to={to}
               role="tab"
               className={({ isActive }) =>
-                `flex items-center gap-2 px-4 py-2.5 text-sm border-b-2 transition-colors ${
-                  isActive
-                    ? "border-amber-400 text-amber-400"
-                    : "border-transparent text-white/30 hover:text-white/60"
+                `flex items-center gap-2 px-4 py-2.5 text-sm border-b-2 transition-colors ${isActive
+                  ? "border-amber-400 text-amber-400"
+                  : "border-transparent text-white/30 hover:text-white/60"
                 }`
               }
             >

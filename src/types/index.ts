@@ -15,11 +15,20 @@ export interface User {
   createdAt: string;
 }
 
+export const AgentAccessEnum = {
+  PRIVATE: 'private',
+  PUBLIC: 'public',
+} as const;
+
+export type AgentAccessEnum =
+  (typeof AgentAccessEnum)[keyof typeof AgentAccessEnum];
+
 export interface Agent {
   id: string;
   orgId: string;
   name: string;
   systemPrompt: string;
+  accessType: AgentAccessEnum;
   llmProvider: string;
   llmModel: string;
   widgetConfig: WidgetConfig;
@@ -88,10 +97,7 @@ export interface DailyVolume {
 }
 
 // API wrapper types
-export interface AuthResponse {
-  accessToken: string;
-  user: User;
-}
+export interface AuthResponse extends Partial<User> { }
 
 export interface PaginatedMessages {
   messages: Message[];
@@ -107,4 +113,40 @@ export interface Message {
   tokensUsed: number;
   latencyMs: number;
   createdAt: string;
+}
+
+// ─── Existing types (keep whatever is already here) ───────────────────────────
+
+// ─── Auth ─────────────────────────────────────────────────────────────────────
+
+export type UserRole = 'owner' | 'admin' | 'member';
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  orgId: string;
+  role: UserRole;
+}
+
+// ─── Team ─────────────────────────────────────────────────────────────────────
+
+export interface TeamMember {
+  id: string;
+  email: string;
+  role: UserRole;
+  createdAt: string;
+}
+
+export interface AgentAccess {
+  userId: string;
+  fullAccess: boolean;
+  agentIds: string[];
+}
+
+// ─── Invitations ──────────────────────────────────────────────────────────────
+
+export interface InviteValidation {
+  email: string;
+  orgName: string;
+  role: 'admin' | 'member';
 }

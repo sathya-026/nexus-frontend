@@ -1,15 +1,24 @@
 // src/components/layout/Sidebar.tsx
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
+import { useRole } from "../../hooks/useRole";
 
 const NAV = [
-  { to: "/agents",    label: "Agents",    icon: "ti-cpu"       },
+  { to: "/agents", label: "Agents", icon: "ti-cpu" },
   { to: "/analytics", label: "Analytics", icon: "ti-chart-bar" },
 ];
 
 export function Sidebar() {
   const { user, logout } = useAuth();
+  const { canManageTeam } = useRole();
+
   const navigate = useNavigate();
+
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${isActive
+      ? "bg-amber-500/10 text-amber-400"
+      : "text-white/35 hover:text-white/65 hover:bg-white/5"
+    }`;
 
   return (
     <aside className="w-[220px] shrink-0 flex flex-col bg-surface
@@ -27,18 +36,17 @@ export function Sidebar() {
           <NavLink
             key={to}
             to={to}
-            className={({ isActive }) =>
-              `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
-                isActive
-                  ? "bg-amber-500/10 text-amber-400"
-                  : "text-white/35 hover:text-white/65 hover:bg-white/5"
-              }`
-            }
+            className={linkClass}
           >
             <i className={`ti ${icon} text-base shrink-0`} aria-hidden="true" />
             {label}
           </NavLink>
         ))}
+
+        {/* Team is visible to admins and owners only */}
+        {canManageTeam && (
+          <NavLink to="/team" className={linkClass}> <i className={`ti ti-user text-base shrink-0`} aria-hidden="true" />Team</NavLink>
+        )}
       </nav>
 
       {/* User section */}

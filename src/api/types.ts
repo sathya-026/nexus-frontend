@@ -1,6 +1,8 @@
 // src/api/types.ts
 // Centralized API request/response types
 
+import type { AgentAccessEnum, UserRole } from "../types";
+
 export interface EmbedCodeResponse {
   scriptTag: string;
   reactComponent: string;
@@ -29,6 +31,7 @@ export interface SessionKeyResponse {
 export interface CreateAgentRequest {
   name: string;
   systemPrompt: string;
+  accessType: AgentAccessEnum;
   llmProvider: string;
   llmModel: string;
   widgetConfig: {
@@ -75,4 +78,31 @@ export interface ChatMessageRequest {
   message: string;
   org_id: string;
   session_id: string;
+}
+
+// ─── Shared ───────────────────────────────────────────────────────────────────
+
+export interface MessageResponse {
+  message: string;
+}
+
+// ─── Team ─────────────────────────────────────────────────────────────────────
+
+export interface AcceptInviteResponse {
+  id:    string;
+  email: string;
+  role:  UserRole;
+}
+
+// Request payload types — document the API contract, reusable in form state
+
+export interface SendInvitePayload {
+  email:     string;
+  role:      'admin' | 'member';
+  agentIds?: string[] | null;
+}
+
+export interface AcceptInvitePayload {
+  token:    string;
+  password: string;
 }

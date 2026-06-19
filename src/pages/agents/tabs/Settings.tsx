@@ -4,7 +4,7 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import type { Agent } from "../../../types";
+import { AgentAccessEnum, type Agent } from "../../../types";
 import { useUpdateAgent, useDeleteAgent } from "../../../hooks/useAgents";
 import { LLM_MODELS } from "../../../common/constants";
 import { useToast } from "../../../hooks/useToast";
@@ -49,6 +49,7 @@ const schema = z.object({
   llmProvider: z.string().min(2).max(30),
   llmModel: z.string().min(2).max(30),
   primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  accessType: z.enum(AgentAccessEnum),
   position: z.enum(["bottom-right", "bottom-left"]),
   allowedDomains: z.string().optional(),
   isActive: z.boolean(),
@@ -81,6 +82,7 @@ export function Settings() {
       welcomeMessage: agent.widgetConfig?.welcomeMessage ?? "",
       primaryColor: agent.widgetConfig?.primaryColor ?? "#f59e0b",
       position: agent.widgetConfig?.position ?? "bottom-right",
+      accessType: agent.accessType ?? 'private',
       allowedDomains: agent.allowedDomains ?? "",
       isActive: agent.isActive,
       llmProvider: agent.llmProvider ?? "openai",
@@ -96,6 +98,7 @@ export function Settings() {
     await updateAgent.mutateAsync({
       name: data.name,
       systemPrompt: data.systemPrompt,
+      accessType: data.accessType,
       allowedDomains: data.allowedDomains ?? "",
       llmProvider: data.llmProvider,
       llmModel: data.llmModel,
@@ -107,7 +110,7 @@ export function Settings() {
       },
     }, {
       onSuccess: () => {
-          toast.success('Agent updated successfully');
+        toast.success('Agent updated successfully');
       }
     });
     reset(data);
@@ -155,6 +158,21 @@ export function Settings() {
               {errors.systemPrompt && (
                 <p className="mt-1 text-xs text-red-400">{errors.systemPrompt.message}</p>
               )}
+            </div>
+
+
+            {/* Access Type */}
+            <div>
+              <Label>Access</Label>
+              <select
+                {...register("accessType")}
+                className={`${inputCls(false)} cursor-pointer`}
+              >
+                <option value="private">Private</option>
+                <option value="public">Public</option>
+              </select>
+              {errors.accessType && <p className="mt-1 text-xs text-red-400">{errors.accessType.message}</p>}
+
             </div>
 
             {/* Active toggle */}

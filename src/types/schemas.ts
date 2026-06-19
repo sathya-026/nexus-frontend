@@ -2,6 +2,7 @@
 // Centralized Zod validation schemas organized by domain
 
 import { z } from "zod";
+import { AgentAccessEnum } from ".";
 
 // ─────────────────────────────────────────────────────────────────────────
 // Auth Schemas
@@ -41,6 +42,7 @@ export const agentSchemas = {
     primaryColor: z
       .string()
       .regex(/^#[0-9A-Fa-f]{6}$/, "Enter a valid hex colour e.g. #f59e0b"),
+    accessType: z.enum(AgentAccessEnum),
     position: z.enum(["bottom-right", "bottom-left"]),
     allowedDomains: z.string().optional(),
     llmProvider: z.enum(["openai", "anthropic", "google"]),

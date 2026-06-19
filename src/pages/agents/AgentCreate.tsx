@@ -74,6 +74,7 @@ export function AgentCreate() {
       name: data.name,
       systemPrompt: data.systemPrompt,
       allowedDomains: data.allowedDomains ?? "",
+      accessType: data.accessType ?? "private",
       llmProvider: data.llmProvider,
       llmModel: data.llmModel,
       widgetConfig: {
@@ -135,6 +136,22 @@ export function AgentCreate() {
                   <FieldError>{errors.systemPrompt.message}</FieldError>
                 )}
                 <Hint>This shapes the agent's behavior and personality.</Hint>
+              </div>
+
+
+              {/* Access Type */}
+              <div>
+                <Label>Access</Label>
+                <select
+                  {...register("accessType")}
+                  className={`${inputCls(false)} cursor-pointer`}
+                >
+                  <option value="private">Private</option>
+                  <option value="public">Public</option>
+                </select>
+                {errors.accessType && (
+                  <FieldError>{errors.accessType.message}</FieldError>
+                )}
               </div>
             </div>
           </section>

@@ -1,10 +1,9 @@
 // src/pages/Login.tsx
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { authApi } from "../api/auth";
 import { AuthLayout } from "../components/auth/AuthLayout";
 import { authSchemas, type LoginFormData } from "../types/schemas";
 
@@ -23,8 +22,7 @@ export function Login() {
   const onSubmit = async (data: LoginFormData) => {
     setServerError(null);
     try {
-      const res = await authApi.login(data);
-      login(res);
+      await login(data.email, data.password);
       navigate("/agents");
     } catch (err: any) {
       setServerError(err?.response?.data?.message ?? "Invalid email or password");
@@ -65,9 +63,9 @@ export function Login() {
                         text-sm text-white placeholder-white/20
                         focus:outline-none focus:ring-1 transition-colors
                         ${errors.email
-                          ? "border-red-500/50 focus:ring-red-500/30"
-                          : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
-                        }`}
+                ? "border-red-500/50 focus:ring-red-500/30"
+                : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
+              }`}
           />
           {errors.email && (
             <p className="mt-1.5 text-xs text-red-400">{errors.email.message}</p>
@@ -89,9 +87,9 @@ export function Login() {
                           text-sm text-white placeholder-white/20
                           focus:outline-none focus:ring-1 transition-colors
                           ${errors.password
-                            ? "border-red-500/50 focus:ring-red-500/30"
-                            : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
-                          }`}
+                  ? "border-red-500/50 focus:ring-red-500/30"
+                  : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
+                }`}
             />
             <button
               type="button"
