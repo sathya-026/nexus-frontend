@@ -118,7 +118,6 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
         { id: userMsgId, role: "user", content: text.trim() },
       ]);
       setIsLoading(true);
-      console.log(accessType)
       try {
         const res = await fetch(`${agentCoreUrl}/chat`, {
           method: "POST",
