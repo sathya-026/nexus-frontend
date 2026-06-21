@@ -47,7 +47,6 @@ export function NexusWidget({
       const sessionRes = await fetch(`${baseUrl}/widget/session`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: 'include',
         body: JSON.stringify({
           agentId,
           sessionId,
