@@ -96,7 +96,7 @@ export function TestPanel() {
           </div>
         </div>
 
-        <NexusWidget theme="light" agentId={agent.id} agentName={agent.name} baseUrl={import.meta.env.VITE_BASE_URL ?? "http://localhost:3001/api/v1"} agentCoreUrl={(import.meta.env.VITE_AGENT_CORE_URL ?? "http://localhost:8000/api")} />
+        <NexusWidget theme="light" agentId={agent.id} agentName={agent.name} baseUrl={import.meta.env.VITE_API_URL ?? "http://localhost:3001/api/v1"} agentCoreUrl={(import.meta.env.VITE_AGENT_CORE_URL ?? "http://localhost:8000/api")} />
       </div>
     </>
   );
