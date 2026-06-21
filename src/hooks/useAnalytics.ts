@@ -2,10 +2,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { analyticsApi } from "../api/analytics";
 
-export function useAnalyticsSummary(agentId: string, days: number) {
+export function useAnalyticsSummary(agentId: string) {
   return useQuery({
-    queryKey:  ["analytics", agentId, days],
-    queryFn:   () => analyticsApi.getSummary(agentId, days),
+    queryKey:  ["analytics", agentId],
+    queryFn:   () => analyticsApi.getSummary(agentId),
     enabled:   !!agentId,
     staleTime: 60_000,
   });

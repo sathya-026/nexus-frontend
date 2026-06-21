@@ -122,7 +122,7 @@ export function Analytics() {
     data: summary,
     isLoading: summaryLoading,
     isError,
-  } = useAnalyticsSummary(resolvedAgentId, days);
+  } = useAnalyticsSummary(resolvedAgentId);
 
   const isLoading = agentsLoading || summaryLoading;
 
