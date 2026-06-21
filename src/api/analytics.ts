@@ -3,6 +3,6 @@ import { api } from "./axios";
 import type { AnalyticsSummary } from "../types";
 
 export const analyticsApi = {
-  getSummary: (agentId: string, days: number = 30) =>
+  getSummary: (agentId: string) =>
     api.get<AnalyticsSummary>(`/analytics/summary?agentId=${agentId}`).then((r) => r.data),
 };

@@ -4,16 +4,16 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, BarChart, Bar,
 } from "recharts";
-import { useAgents }           from "../../hooks/useAgents";
+import { useAgents } from "../../hooks/useAgents";
 import { useAnalyticsSummary } from "../../hooks/useAnalytics";
-import type { DailyVolume }    from "../../types";
+import type { DailyVolume } from "../../types";
 
 // ── Constants ───────────────────────────────────────────────────────────────
 
 const RANGES = [
-  { label: "7 days",  value: 7   },
-  { label: "30 days", value: 30  },
-  { label: "90 days", value: 90  },
+  { label: "7 days", value: 7 },
+  { label: "30 days", value: 30 },
+  { label: "90 days", value: 90 },
 ];
 
 // ── Sub-components ──────────────────────────────────────────────────────────
@@ -24,9 +24,9 @@ function StatCard({
   sub,
   accent = false,
 }: {
-  label:   string;
-  value:   string | number;
-  sub?:    string;
+  label: string;
+  value: string | number;
+  sub?: string;
   accent?: boolean;
 }) {
   return (
@@ -96,7 +96,7 @@ function fmtDate(iso: string) {
 
 function fmtTokens(n: number) {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000)     return `${(n / 1_000).toFixed(1)}k`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
   return String(n);
 }
 
@@ -113,7 +113,7 @@ function fmtMs(n: number) {
 export function Analytics() {
   const { data: agents = [], isLoading: agentsLoading } = useAgents();
   const [agentId, setAgentId] = useState<string>("");
-  const [days, setDays]       = useState(30);
+  const [days, setDays] = useState(30);
 
   // Default to first agent once loaded
   const resolvedAgentId = agentId || agents[0]?.id || "";
@@ -164,11 +164,10 @@ export function Analytics() {
               <button
                 key={r.value}
                 onClick={() => setDays(r.value)}
-                className={`px-3 py-2 text-xs transition-colors ${
-                  days === r.value
+                className={`px-3 py-2 text-xs transition-colors ${days === r.value
                     ? "bg-amber-500/15 text-amber-400"
                     : "text-white/30 hover:text-white/55"
-                }`}
+                  }`}
               >
                 {r.label}
               </button>
@@ -239,8 +238,8 @@ export function Analytics() {
               <AreaChart data={chartData} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
                 <defs>
                   <linearGradient id="convGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%"  stopColor="#f59e0b" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}    />
+                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
@@ -301,7 +300,10 @@ export function Analytics() {
                 />
                 <Tooltip
                   content={<CustomTooltip />}
-                  formatter={(v: number) => [fmtTokens(v), "Tokens"]}
+                  formatter={(v) => {
+                    if (v === undefined || v === null) return ["0", "Tokens"];
+                    return [fmtTokens(v as number), "Tokens"];
+                  }}
                 />
                 <Bar
                   dataKey="tokens"
