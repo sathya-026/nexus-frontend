@@ -12,8 +12,10 @@
  *     data-position="bottom-right"
  *     data-primary-color="#f59e0b"
  *     data-agent-name="Support Agent"
- *     data-welcome-message="Hi! How can I help?"
+ *      data-welcome-message="How can I help?"
  *     data-api-base-url="https://api.yourapp.com/api/v1"
+ *     data-agent-core-url="https://agent.yourapp.com/api/v1"
+ *     data-theme="dark"
  *   ></script>
  *
  * Reads config from the script tag's data-* attributes so no extra JS is
@@ -42,11 +44,12 @@ function mount() {
   const props: NexusWidgetProps = {
     agentId: d.agentId ?? "",
     baseUrl: d.apiBaseUrl,
+    agentCoreUrl: d.agentCoreUrl,
     agentName: d.agentName,
     welcomeMessage: d.welcomeMessage,
     primaryColor: d.primaryColor,
     position: (d.position as NexusWidgetProps["position"]) ?? "bottom-right",
-    endUserId: d.endUserId,
+    theme: (d.theme as NexusWidgetProps["theme"]) ?? "dark",
   };
 
   if (!props.agentId) {
