@@ -48,7 +48,7 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
 
   const abortRef = useRef<AbortController | null>(null);
 
-  const initializeSession = useCallback(async () => {
+  const fetchHistory = useCallback(async () => {
     setError(null);
     try {
       const historyRes = await fetch(`${BASE_URL}/chat/history`, {
@@ -86,13 +86,13 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
         setError("Error Loading History");
       }
     }
-  }, [agentId, sessionId]);
+  }, [agentId, sessionId, widgetToken]);
 
   useEffect(() => {
-    if (sessionId) {
-      initializeSession();
+    if (widgetToken) {
+      fetchHistory();
     }
-  }, [sessionId, initializeSession]);
+  }, [widgetToken, fetchHistory]);
 
   const cancel = useCallback(() => {
     abortRef.current?.abort();

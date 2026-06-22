@@ -19,7 +19,7 @@ export function NexusWidget({
   primaryColor = "#6366f1",
   welcomeMessage = "How can I help you?",
   position = "bottom-right",
-  theme = "dark",
+  theme = "light",
 }: NexusWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isFullView, setIsFullView] = useState(false);
