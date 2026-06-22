@@ -1,12 +1,13 @@
 // src/auth/ProtectedRoute.tsx
 import { Navigate, Outlet } from "react-router-dom";
+import { LoadingScreen } from "../components/LoadingScreen";
 import { useAuth } from "./AuthContext";
 
 export function ProtectedRoute() {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <LoadingScreen />;
   }
 
   return (!loading && !!user)
