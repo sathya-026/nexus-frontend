@@ -3,9 +3,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
+import { PublicOnlyRoute } from "./auth/PublicOnlyRoute";
 import Shell from "./components/layout/Shell";
 
-import Root from "./components/layout/Root";
+import InviteAccept from "./components/InviteAccept";
 import { ToastProvider } from "./components/toast/ToastProvider";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
@@ -33,43 +34,45 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <AuthProvider>
-          <BrowserRouter>
-            <Root>
-              <Routes>
-                {/* Public */}
+        <BrowserRouter>
+          <AuthProvider>
+            <Routes>
+              {/* Public */}
+              <Route element={<PublicOnlyRoute />}>
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<Login />} />
+              </Route>
 
-                {/* Protected — all inside the Shell layout */}
-                <Route element={<ProtectedRoute />}>
-                  <Route element={<Shell />}>
-                    <Route index element={<Navigate to="/agents" replace />} />
-                    <Route path="/agents" element={<AgentList />} />
-                    <Route path="/agents/new" element={<AgentCreate />} />
-                    {/*
+              <Route path="/invite/accept" element={<InviteAccept />} />
+
+              {/* Protected — all inside the Shell layout */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<Shell />}>
+                  <Route index element={<Navigate to="/agents" replace />} />
+                  <Route path="/agents" element={<AgentList />} />
+                  <Route path="/agents/new" element={<AgentCreate />} />
+                  {/*
                   AgentDetail uses nested tabs.
                   Each tab is its own route so the URL reflects the active tab —
                   useful for sharing links and browser back navigation.
                 */}
-                    <Route path="/agents/:id" element={<AgentDetail />}>
-                      <Route index element={<Navigate to="knowledge" replace />} />
-                      <Route path="test" element={<TestPanel />} />
-                      <Route path="knowledge" element={<KnowledgeBase />} />
-                      <Route path="tools" element={<ToolBuilder />} />
-                      <Route path="embed" element={<EmbedCode />} />
-                      <Route path="settings" element={<Settings />} />
-                    </Route>
-                    <Route path="/analytics" element={<Analytics />} />
-                    <Route path="/team" element={<Team />} />
+                  <Route path="/agents/:id" element={<AgentDetail />}>
+                    <Route index element={<Navigate to="knowledge" replace />} />
+                    <Route path="test" element={<TestPanel />} />
+                    <Route path="knowledge" element={<KnowledgeBase />} />
+                    <Route path="tools" element={<ToolBuilder />} />
+                    <Route path="embed" element={<EmbedCode />} />
+                    <Route path="settings" element={<Settings />} />
                   </Route>
+                  <Route path="/analytics" element={<Analytics />} />
+                  <Route path="/team" element={<Team />} />
                 </Route>
+              </Route>
 
-                <Route path="*" element={<Navigate to="/agents" replace />} />
-              </Routes>
-            </Root>
-          </BrowserRouter>
-        </AuthProvider>
+              <Route path="*" element={<Navigate to="/agents" replace />} />
+            </Routes>
+          </AuthProvider>
+        </BrowserRouter>
       </ToastProvider>
     </QueryClientProvider>
   );

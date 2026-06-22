@@ -12,6 +12,7 @@ import {
 import type { Agent, Tool } from "../../../types";
 import { toolSchemas, type ToolCreateFormData } from "../../../types/schemas";
 import { useToast } from "../../../hooks/useToast";
+import { useRole } from "../../../hooks/useRole";
 
 type Ctx = { agent: Agent };
 
@@ -285,6 +286,7 @@ function ToolForm({
 
 export function ToolBuilder() {
   const { agent } = useOutletContext<Ctx>();
+  const { canManageTools } = useRole();
   const { data: tools = [], isLoading } = useTools(agent.id);
   const deleteTool = useDeleteTool(agent.id);
 
@@ -306,7 +308,7 @@ export function ToolBuilder() {
             HTTP endpoints the agent can call during a conversation.
           </p>
         </div>
-        {!formOpen && (
+        {!formOpen && canManageTools && (
           <button
             onClick={openCreate}
             className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400

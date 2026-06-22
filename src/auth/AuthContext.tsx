@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { authApi } from '../api/auth';
 import type { AuthUser } from '../types';
 
@@ -22,6 +22,22 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<Partial<AuthUser> | null>(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const handler = () => {
+      setUserState()
+    };
+    window.addEventListener('auth-expired', handler);
+
+    authApi
+      .me()
+      .then((res) => setUserState(res))
+      .catch(() => setUserState())
+
+    return () => {
+      window.removeEventListener('auth-expired', handler);
+    };
+  }, [])
 
   const setUserState = useCallback((user?: Partial<AuthUser> | null) => {
     setUser(user ?? null);

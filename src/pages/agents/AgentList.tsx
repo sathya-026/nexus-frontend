@@ -2,6 +2,8 @@
 import { useNavigate } from "react-router-dom";
 import { useAgents, useDeleteAgent } from "../../hooks/useAgents";
 import type { Agent } from "../../types";
+import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
+import { useState } from "react";
 
 // Simple relative time without a dependency
 function timeAgo(iso: string): string {
@@ -129,14 +131,11 @@ function EmptyState() {
 
 // ── Page ────────────────────────────────────────────────────────────────────
 
+
 export function AgentList() {
   const { data: agents = [], isLoading } = useAgents();
   const deleteMutation = useDeleteAgent();
-
-  const handleDelete = (id: string, name: string) => {
-    if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return;
-    deleteMutation.mutate(id);
-  };
+  const [pendingDelete, setPendingDelete] = useState<Agent | null>(null);
 
   return (
     <div className="p-8">
@@ -154,10 +153,20 @@ export function AgentList() {
             <AgentCard
               key={agent.id}
               agent={agent}
-              onDelete={() => handleDelete(agent.id, agent.name)}
+              onDelete={() => setPendingDelete(agent)}
             />
           ))}
         </div>
+      )}
+
+      {pendingDelete && (
+        <ConfirmDeleteModal
+          itemName={pendingDelete.name}
+          itemLabel="agent"
+          warning="This will permanently delete the agent, its knowledge base, tools, and conversation history. This action cannot be undone."
+          onConfirm={() => deleteMutation.mutateAsync(pendingDelete.id)}
+          onClose={() => setPendingDelete(null)}
+        />
       )}
     </div>
   );

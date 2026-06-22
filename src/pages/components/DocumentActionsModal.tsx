@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import type { Document } from "../../types";
+import { getErrorMessage } from "../../api/errors";
 
 type Mode = "actions" | "edit" | "delete";
 
@@ -35,8 +36,8 @@ export function DocumentActionsModal({ doc, onClose, onDelete, onUpdateDescripti
     try {
       await onDelete(doc.id);
       onClose();
-    } catch {
-      setError("Failed to delete. Please try again.");
+    } catch(err) {
+      setError(getErrorMessage(err));
       setBusy(false);
     }
   };
@@ -48,8 +49,8 @@ export function DocumentActionsModal({ doc, onClose, onDelete, onUpdateDescripti
     try {
       await onUpdateDescription(doc.id, description.trim());
       onClose();
-    } catch {
-      setError("Failed to save. Please try again.");
+    } catch(err) {
+      setError(getErrorMessage(err));
       setBusy(false);
     }
   };
