@@ -226,8 +226,8 @@ export function AgentCreate() {
                   className={`${inputCls(false)} cursor-pointer`}
                 >
                   <option value="openai">OpenAI</option>
-                  <option value="anthropic">Anthropic</option>
-                  <option value="google">Google</option>
+                  <option disabled value="anthropic">Anthropic</option>
+                  <option disabled value="google">Google</option>
                 </select>
               </div>
 

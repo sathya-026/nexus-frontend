@@ -5,7 +5,7 @@ import { useRole } from "../../hooks/useRole";
 
 const NAV = [
   { to: "/agents", label: "Agents", icon: "ti-cpu" },
-  { to: "/analytics", label: "Analytics", icon: "ti-chart-bar" },
+  // { to: "/analytics", label: "Analytics", icon: "ti-chart-bar" },
 ];
 
 export function Sidebar() {

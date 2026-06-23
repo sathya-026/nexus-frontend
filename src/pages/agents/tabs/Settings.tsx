@@ -209,8 +209,8 @@ export function Settings() {
                 className={`${inputCls(!!errors.llmProvider)} cursor-pointer`}
               >
                 <option value="openai">OpenAI</option>
-                <option value="anthropic">Anthropic</option>
-                <option value="google">Google</option>
+                <option disabled value="anthropic">Anthropic</option>
+                <option disabled value="google">Google</option>
               </select>
               {errors.llmProvider && <FieldError>{errors.llmProvider.message}</FieldError>}
             </div>
@@ -283,9 +283,9 @@ export function Settings() {
           <div>
             <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">
               Allowed domains
-              <span className="ml-1.5 normal-case tracking-normal text-white/20 font-normal">
+              {/* <span className="ml-1.5 normal-case tracking-normal text-white/20 font-normal">
                 — optional
-              </span>
+              </span> */}
             </label>
             <input
               {...register("allowedDomains")}
