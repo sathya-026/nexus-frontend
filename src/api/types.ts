@@ -6,6 +6,9 @@ import type { AgentAccessEnum, UserRole } from "../types";
 export interface EmbedCodeResponse {
   scriptTag: string;
   reactComponent: string;
+  scriptTagPlaceholder: string;
+  reactComponentPlaceholder: string;
+  agentId: string;
 }
 
 export interface UploadUrlResponse {

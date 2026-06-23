@@ -1,7 +1,7 @@
 // src/api/agents.ts
-import { api } from "./axios";
 import type { Agent } from "../types";
-import type { EmbedCodeResponse, CreateAgentRequest, UpdateAgentRequest } from "./types";
+import { api } from "./axios";
+import type { CreateAgentRequest, EmbedCodeResponse, UpdateAgentRequest } from "./types";
 
 export const agentsApi = {
   list: () =>
@@ -20,5 +20,5 @@ export const agentsApi = {
     api.delete(`/agents/${id}`),
 
   getEmbedCode: (id: string) =>
-    api.get<EmbedCodeResponse>(`/agents/${id}/embed`).then((r) => r.data),
+    api.post<EmbedCodeResponse>(`/agents/${id}/embed`, { nestUrl: import.meta.env.VITE_API_URL, agentCoreUrl: import.meta.env.VITE_AGENT_CORE_URL }).then((r) => r.data),
 };

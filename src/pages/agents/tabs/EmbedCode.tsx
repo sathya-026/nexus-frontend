@@ -7,7 +7,7 @@ import { agentsApi }       from "../../../api/agents";
 
 type Ctx = { agent: Agent };
 
-function CodeBlock({ code, label }: { code: string; label: string }) {
+function CodeBlock({ code, placeholder, label }: { code: string; placeholder?: string; label: string }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -33,7 +33,7 @@ function CodeBlock({ code, label }: { code: string; label: string }) {
       </div>
       <pre className="p-4 text-xs text-white/50 font-mono leading-relaxed
                       overflow-x-auto bg-[#080810] whitespace-pre-wrap break-all">
-        {code}
+        {placeholder ?? code}
       </pre>
     </div>
   );
@@ -61,17 +61,7 @@ export function EmbedCode() {
       <div>
         <h2 className="text-white text-base font-medium">Embed code</h2>
         <p className="text-white/30 text-sm mt-0.5">
-          Add Nexus to any website. Your API key is included in the snippet.
-        </p>
-      </div>
-
-      {/* API key reminder */}
-      <div className="flex items-start gap-3 px-4 py-3 rounded-lg
-                      bg-amber-500/5 border border-amber-500/15">
-        <i className="ti ti-lock text-amber-400/60 text-sm mt-0.5 shrink-0" aria-hidden="true" />
-        <p className="text-amber-400/70 text-xs leading-relaxed">
-          Keep your API key private. Restrict usage to your domains using the
-          allowed domains setting to prevent unauthorised requests.
+          Add Nexus to any website.
         </p>
       </div>
 
@@ -84,7 +74,7 @@ export function EmbedCode() {
             <p className="text-white/25 text-xs">
               Paste before the closing <code className="text-white/40">&lt;/body&gt;</code> tag.
             </p>
-            <CodeBlock code={data.scriptTag} label="HTML" />
+            <CodeBlock code={data.scriptTag} placeholder={data.scriptTagPlaceholder} label="HTML" />
           </div>
 
           <div className="space-y-2">
@@ -92,9 +82,9 @@ export function EmbedCode() {
               React component
             </h3>
             <p className="text-white/25 text-xs">
-              Install <code className="text-white/40">@nexus/widget</code> then drop this into your app.
+              Install <code className="text-white/40">@nameless26/widget</code> then drop this into your app.
             </p>
-            <CodeBlock code={data.reactComponent} label="TSX" />
+            <CodeBlock code={data.reactComponent} placeholder={data.reactComponentPlaceholder} label="TSX" />
           </div>
         </>
       )}
