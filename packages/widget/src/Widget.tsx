@@ -212,6 +212,7 @@ export function NexusWidget({
                   top: 10,
                   bottom: 10,
                   width: 380,
+                  height: "calc(100vh - 20px)",
                   opacity: 1,
                   [isRight ? "right" : "left"]: 10,
                   pointerEvents: "auto",
@@ -249,8 +250,9 @@ export function NexusWidget({
                 agentId={agentId}
                 sessionId={sessionId}
                 agentName={agentConfig!.name}
-                primaryColor={agentConfig!.widgetConfig?.primaryColor ?? '#2563EB'}
+                primaryColor={agentConfig!.widgetConfig?.primaryColor ?? primaryColor}
                 apiUrl={baseUrl}
+                onClose={handleClose}
                 onAuthenticated={handleAuthenticated}
               />
             )}

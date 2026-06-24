@@ -40,7 +40,7 @@ async function* parseSseStream(
   }
 }
 
-export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: BASE_URL, agentCoreUrl }: UseChatOptions) {
+export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: BASE_URL, agentCoreUrl, onSessionExpired }: UseChatOptions) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +63,10 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
           sessionId,
         }),
       });
+
+      if (historyRes.status == 401 && onSessionExpired) {
+        onSessionExpired();
+      }
 
       if (historyRes.status == 404) {
         setMessages([]);
@@ -133,6 +137,10 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
             access_type: accessType,
           }),
         });
+
+        if (res.status == 401 && onSessionExpired) {
+          onSessionExpired();
+        }
 
         if (!res.ok || !res.body) {
           throw new Error(`HTTP ${res.status}`);

@@ -8,6 +8,7 @@ import {
 } from "react";
 import { MarkdownMessage } from "./MarkdownMessage";
 import type { ChatMessage, ChatPanelProps } from "./types";
+import { ButtonWithIcon } from "./components/ButtonWithIcon";
 
 // ─── Typing indicator ─────────────────────────────────────────────────────────
 
@@ -269,30 +270,8 @@ export function ChatPanel({
               </span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <button
-                onClick={onToggleFullView}
-                aria-label="Expand to full view"
-                onMouseEnter={() => setHoveredBtn("expand")}
-                onMouseLeave={() => setHoveredBtn(null)}
-                style={ctrlBtn("expand")}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-                </svg>
-              </button>
-              <button
-                onClick={onClose}
-                aria-label="Close chat"
-                onMouseEnter={() => setHoveredBtn("close")}
-                onMouseLeave={() => setHoveredBtn(null)}
-                style={ctrlBtn("close")}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M18 6 6 18M6 6l12 12" />
-                </svg>
-              </button>
+              <ButtonWithIcon key="btn-expand" onClick={onToggleFullView} type="expand" />
+              <ButtonWithIcon key="btn-close" onClick={onClose} type="close" />
             </div>
           </div>
         )}

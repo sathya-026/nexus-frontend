@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { ButtonWithIcon } from './components/ButtonWithIcon';
 
 interface Props {
   agentId: string;
@@ -7,12 +8,13 @@ interface Props {
   primaryColor: string;
   apiUrl: string;
   onAuthenticated: (token: string, expiresAt: string) => void;
+  onClose: () => void;
 }
 
 type Step = 'email' | 'otp';
 
 export function EmailGate({
-  agentId, sessionId, agentName, primaryColor, apiUrl, onAuthenticated,
+  agentId, sessionId, agentName, primaryColor, apiUrl, onAuthenticated, onClose
 }: Props) {
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
@@ -150,168 +152,202 @@ export function EmailGate({
   // ── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div style={{
-      flex: 1,
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '32px 24px',
-      fontFamily: 'system-ui, -apple-system, sans-serif',
-    }}>
-
-      {/* Avatar */}
+    <div
+      role="dialog"
+      aria-label={`${agentName} email-gate`}
+      style={{
+        position: "relative",
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+      }}
+    >
       <div style={{
-        width: 52, height: 52,
-        borderRadius: 14,
-        background: primaryColor,
-        color: '#fff',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: 22, fontWeight: 700,
-        marginBottom: 20,
-        boxShadow: '0 6px 20px rgba(0,0,0,0.12)',
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: "12px 16px",
+        flexShrink: 0,
+        background: "var(--nx-bg)",
+        borderBottom: "1px solid var(--nx-border)",
       }}>
-        {agentName[0].toUpperCase()}
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{
+            width: 8, height: 8, borderRadius: "50%",
+            background: "var(--nx-text)", opacity: 0.4,
+          }} />
+          <span style={{ color: primaryColor, fontSize: 14, fontWeight: 500 }}>
+            {agentName}
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <ButtonWithIcon onClick={onClose} type="close" />
+        </div>
       </div>
 
-      {step === 'email' ? (
-        <>
-          <h2 style={{
-            margin: '0 0 8px', fontSize: 18, fontWeight: 700,
-            color: 'var(--nx-text)', textAlign: 'center', letterSpacing: '-0.3px',
-          }}>
-            Sign in to continue
-          </h2>
-          <p style={{
-            margin: '0 0 28px', fontSize: 13,
-            color: 'var(--nx-text-muted)', textAlign: 'center', lineHeight: 1.6,
-          }}>
-            Enter your work email to receive a verification code.
-          </p>
+      <div style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '32px 24px',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+      }}>
 
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <input
-              ref={emailRef}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && requestOtp()}
-              placeholder="you@company.com"
-              style={{
-                width: '100%',
-                boxSizing: 'border-box',
-                padding: '11px 14px',
-                border: '1px solid var(--nx-border)',
-                borderRadius: 12,
-                background: 'var(--nx-bg)',
-                color: 'var(--nx-text)',
-                fontSize: 14,
-                outline: 'none',
-                fontFamily: 'inherit',
-              }}
-            />
-            <button
-              onClick={requestOtp}
-              disabled={!email.trim() || loading}
-              style={btnStyle(!!email.trim() && !loading)}
-            >
-              {loading ? 'Sending…' : 'Send code'}
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <h2 style={{
-            margin: '0 0 8px', fontSize: 18, fontWeight: 700,
-            color: 'var(--nx-text)', textAlign: 'center', letterSpacing: '-0.3px',
-          }}>
-            Check your email
-          </h2>
-          <p style={{
-            margin: '0 0 28px', fontSize: 13,
-            color: 'var(--nx-text-muted)', textAlign: 'center', lineHeight: 1.6,
-            maxWidth: 220,
-          }}>
-            We sent a 6-digit code to <span style={{ color: 'var(--nx-text)', fontWeight: 500 }}>{email}</span>
-          </p>
+        {/* Avatar */}
+        <div style={{
+          width: 52, height: 52,
+          borderRadius: 14,
+          background: primaryColor,
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: 22, fontWeight: 700,
+          marginBottom: 20,
+          boxShadow: '0 6px 20px rgba(0,0,0,0.12)',
+        }}>
+          {agentName[0].toUpperCase()}
+        </div>
 
-          {/* OTP boxes */}
-          <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
-            {otp.map((digit, i) => (
+        {step === 'email' ? (
+          <>
+            <h2 style={{
+              margin: '0 0 8px', fontSize: 18, fontWeight: 700,
+              color: 'var(--nx-text)', textAlign: 'center', letterSpacing: '-0.3px',
+            }}>
+              Sign in to continue
+            </h2>
+            <p style={{
+              margin: '0 0 28px', fontSize: 13,
+              color: 'var(--nx-text-muted)', textAlign: 'center', lineHeight: 1.6,
+            }}>
+              Enter your work email to receive a verification code.
+            </p>
+
+            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <input
-                key={i}
-                ref={(el) => { otpRefs.current[i] = el; }}
-                type="text"
-                inputMode="numeric"
-                maxLength={1}
-                value={digit}
-                onChange={(e) => handleDigit(i, e.target.value)}
-                onKeyDown={(e) => handleDigitKey(i, e)}
-                onPaste={i === 0 ? handlePaste : undefined}
+                ref={emailRef}
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && requestOtp()}
+                placeholder="you@company.com"
                 style={{
-                  width: 44, height: 52,
-                  textAlign: 'center',
-                  fontSize: 22, fontWeight: 700,
-                  border: `1.5px solid ${digit ? primaryColor : 'var(--nx-border)'}`,
-                  borderRadius: 10,
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  padding: '11px 14px',
+                  border: '1px solid var(--nx-border)',
+                  borderRadius: 12,
                   background: 'var(--nx-bg)',
                   color: 'var(--nx-text)',
+                  fontSize: 14,
                   outline: 'none',
-                  transition: 'border-color 0.15s',
                   fontFamily: 'inherit',
                 }}
               />
-            ))}
-          </div>
+              <button
+                onClick={requestOtp}
+                disabled={!email.trim() || loading}
+                style={btnStyle(!!email.trim() && !loading)}
+              >
+                {loading ? 'Sending…' : 'Send code'}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 style={{
+              margin: '0 0 8px', fontSize: 18, fontWeight: 700,
+              color: 'var(--nx-text)', textAlign: 'center', letterSpacing: '-0.3px',
+            }}>
+              Check your email
+            </h2>
+            <p style={{
+              margin: '0 0 28px', fontSize: 13,
+              color: 'var(--nx-text-muted)', textAlign: 'center', lineHeight: 1.6,
+              maxWidth: 220,
+            }}>
+              We sent a 6-digit code to <span style={{ color: 'var(--nx-text)', fontWeight: 500 }}>{email}</span>
+            </p>
 
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <button
-              onClick={verifyOtp}
-              disabled={otp.join('').length < 6 || loading}
-              style={btnStyle(otp.join('').length === 6 && !loading)}
-            >
-              {loading ? 'Verifying…' : 'Verify code'}
-            </button>
+            {/* OTP boxes */}
+            <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+              {otp.map((digit, i) => (
+                <input
+                  key={i}
+                  ref={(el) => { otpRefs.current[i] = el; }}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={1}
+                  value={digit}
+                  onChange={(e) => handleDigit(i, e.target.value)}
+                  onKeyDown={(e) => handleDigitKey(i, e)}
+                  onPaste={i === 0 ? handlePaste : undefined}
+                  style={{
+                    width: 44, height: 52,
+                    textAlign: 'center',
+                    fontSize: 22, fontWeight: 700,
+                    border: `1.5px solid ${digit ? primaryColor : 'var(--nx-border)'}`,
+                    borderRadius: 10,
+                    background: 'var(--nx-bg)',
+                    color: 'var(--nx-text)',
+                    outline: 'none',
+                    transition: 'border-color 0.15s',
+                    fontFamily: 'inherit',
+                  }}
+                />
+              ))}
+            </div>
+
+            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <button
+                onClick={verifyOtp}
+                disabled={otp.join('').length < 6 || loading}
+                style={btnStyle(otp.join('').length === 6 && !loading)}
+              >
+                {loading ? 'Verifying…' : 'Verify code'}
+              </button>
+
+              <button
+                onClick={() => { requestOtp(); setOtp(['', '', '', '', '', '']); }}
+                disabled={cooldown > 0 || loading}
+                style={{
+                  width: '100%', padding: '8px 0',
+                  border: 'none', background: 'transparent',
+                  color: cooldown > 0 ? 'var(--nx-text-muted)' : primaryColor,
+                  fontSize: 13, fontWeight: 500,
+                  cursor: cooldown > 0 ? 'not-allowed' : 'pointer',
+                  fontFamily: 'inherit',
+                }}
+              >
+                {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+              </button>
+            </div>
 
             <button
-              onClick={() => { requestOtp(); setOtp(['', '', '', '', '', '']); }}
-              disabled={cooldown > 0 || loading}
+              onClick={() => { setStep('email'); setOtp(['', '', '', '', '', '']); setError(''); }}
               style={{
-                width: '100%', padding: '8px 0',
-                border: 'none', background: 'transparent',
-                color: cooldown > 0 ? 'var(--nx-text-muted)' : primaryColor,
-                fontSize: 13, fontWeight: 500,
-                cursor: cooldown > 0 ? 'not-allowed' : 'pointer',
-                fontFamily: 'inherit',
+                marginTop: 4, border: 'none', background: 'transparent',
+                color: 'var(--nx-text-muted)', fontSize: 12,
+                cursor: 'pointer', fontFamily: 'inherit',
               }}
             >
-              {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+              ← Use a different email
             </button>
-          </div>
+          </>
+        )}
 
-          <button
-            onClick={() => { setStep('email'); setOtp(['', '', '', '', '', '']); setError(''); }}
-            style={{
-              marginTop: 4, border: 'none', background: 'transparent',
-              color: 'var(--nx-text-muted)', fontSize: 12,
-              cursor: 'pointer', fontFamily: 'inherit',
-            }}
-          >
-            ← Use a different email
-          </button>
-        </>
-      )}
-
-      {error && (
-        <p style={{
-          marginTop: 14, fontSize: 12,
-          color: 'var(--nx-error)', textAlign: 'center',
-        }}>
-          {error}
-        </p>
-      )}
+        {error && (
+          <p style={{
+            marginTop: 14, fontSize: 12,
+            color: 'var(--nx-error)', textAlign: 'center',
+          }}>
+            {error}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
