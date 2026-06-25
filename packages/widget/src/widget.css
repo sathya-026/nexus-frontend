@@ -1,0 +1,45 @@
+  .nexus-bubble-btn {
+      transition: transform 0.2s ease, box-shadow 0.15s ease, opacity 0.18s ease;
+  }
+
+  .nexus-bubble-btn:hover {
+      transform: scale(1.07) !important;
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  .nexus-bubble-btn:active {
+      transform: scale(0.96) !important;
+  }
+
+  .nexus-input::-webkit-scrollbar {
+      display: none;
+  }
+
+  .nexus-input {
+      background: var(--nx-input-bg);
+      border-color: var(--nx-input-border);
+      color: var(--nx-text);
+      width: 100%;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+  }
+
+  .nexus-input::placeholder {
+      color: var(--nx-text-muted);
+  }
+
+  .nexus-input:focus {
+      border-color: var(--nx-input-border-focus);
+      outline: none;
+  }
+
+  .nexus-ctrl-btn {
+      color: var(--nx-text-muted);
+      transition: color 0.15s ease, background 0.15s ease;
+      border-radius: 50%;
+  }
+
+  .nexus-ctrl-btn:hover {
+      color: var(--nx-text);
+      background: var(--nx-surface);
+  }

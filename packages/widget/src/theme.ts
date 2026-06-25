@@ -2,7 +2,7 @@ import type React from "react";
 
 export type ThemeName = "dark" | "light" | "system";
 
-interface ThemeTokens {
+export interface ThemeTokens {
   bg: string;
   surface: string;
   border: string;

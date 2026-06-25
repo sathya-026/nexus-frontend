@@ -1,8 +1,8 @@
 import { useOutletContext } from "react-router-dom";
 import type { Agent } from "../../../types";
 
-// import { NexusWidget } from "../../../../packages/widget/src/Widget";
-import { NexusWidget } from "@nameless26/widget";
+import { NexusWidget } from "../../../../packages/widget/src/Widget";
+// import { NexusWidget } from "@nameless26/widget";
 
 // ---------------------------------------------------------------------------
 // Main component
@@ -96,7 +96,7 @@ export function TestPanel() {
           </div>
         </div>
 
-        <NexusWidget theme="light" agentId={agent.id} agentName={agent.name} baseUrl={(import.meta.env.VITE_API_URL ?? "http://localhost:3001/api/v1").replace(/\/$/, "")} agentCoreUrl={(import.meta.env.VITE_AGENT_CORE_URL ?? "http://localhost:8000/api").replace(/\/$/, "")} />
+        <NexusWidget position="bottom-left" theme="light" agentId={agent.id} agentName={agent.name} baseUrl={(import.meta.env.VITE_API_URL ?? "http://localhost:3001/api/v1").replace(/\/$/, "")} agentCoreUrl={(import.meta.env.VITE_AGENT_CORE_URL ?? "http://localhost:8000/api").replace(/\/$/, "")} />
       </div>
     </>
   );
