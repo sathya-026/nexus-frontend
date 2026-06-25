@@ -1,0 +1,42 @@
+name: Publish Widget
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'packages/widget/package.json'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install widget dependencies
+        working-directory: packages/widget
+        run: npm ci
+
+      - name: Build widget
+        working-directory: packages/widget
+        run: npm run build
+
+      - name: Publish to npm
+        working-directory: packages/widget
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
