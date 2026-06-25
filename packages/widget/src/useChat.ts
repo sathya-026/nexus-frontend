@@ -53,7 +53,6 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
     try {
       const historyRes = await fetch(`${BASE_URL}/chat/history`, {
         method: "POST",
-        credentials: 'include',
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${widgetToken}`,

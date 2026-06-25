@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ChatPanel } from "./ChatPanel";
 import { EmailGate } from "./EmailGate";
+import { SessionExpiredOverlay } from "./SessionExpiredOverlay";
 import {
   clearStoredToken,
   getOrCreateSessionId,
   readStoredToken,
+  rotateSessionId,
   storeToken,
 } from "./session";
 import { resolveTokens, tokensToVars } from "./theme";
@@ -27,35 +29,40 @@ export function NexusWidget({
   // ──────────────────────────────────────────────────────────────────────
   // IDENTITY & SESSION — owned entirely here so useChat is a dumb consumer.
   //
-  //   sessionId    anonymous conversation pointer. EVERY chat request needs
-  //                one, public or private. Created once per agent.
-  //   widgetToken  proof of OTP verification. Only applies to private
-  //                agents. null → show EmailGate. set → skip to chat.
+  //   sessionId      anonymous conversation pointer. EVERY chat request
+  //                  needs one, public or private. Created once per agent.
+  //   widgetToken    session credential. Public agents get one silently
+  //                  via /widget/session; private agents get one from
+  //                  EmailGate after OTP verification.
+  //   sessionExpired set on a 401 from the agent core. Does NOT clear
+  //                  token/session by itself — that only happens once the
+  //                  user picks an action in SessionExpiredOverlay. This is
+  //                  what keeps ChatPanel mounted (with its messages) under
+  //                  the blur instead of yanking straight to EmailGate.
   // ──────────────────────────────────────────────────────────────────────
 
   const [agentConfig, setAgentConfig] = useState<AgentConfig>();
   const [configLoaded, setConfigLoaded] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [widgetToken, setWidgetToken] = useState<string | null>(null);
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   const isPrivate = agentConfig?.accessType === "private";
   const showGate = configLoaded && isPrivate && !widgetToken;
   const showChat = configLoaded && (!isPrivate || !!widgetToken);
 
-  const initSession = async () => {
+  // Silently issues a session token for public agents. Takes sessionId as
+  // a param (not read from state) so it works correctly when called right
+  // after a rotate, before the state update has flushed.
+  const initSession = async (sid: string) => {
     try {
       const sessionRes = await fetch(`${baseUrl}/widget/session`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          agentId,
-          sessionId,
-        }),
+        body: JSON.stringify({ agentId, sessionId: sid }),
       });
 
-      if (!sessionRes.ok) {
-        throw new Error(`HTTP ${sessionRes.status}`);
-      }
+      if (!sessionRes.ok) throw new Error(`HTTP ${sessionRes.status}`);
 
       const sessionData = (await sessionRes.json()) as {
         token: string;
@@ -63,10 +70,10 @@ export function NexusWidget({
       };
 
       handleAuthenticated(sessionData.token, sessionData.expiresAt);
-    } catch (err: any) {
-      console.log(err)
+    } catch (err) {
+      console.error(err);
     }
-  }
+  };
 
   // Session id has no server dependency — resolve it immediately.
   useEffect(() => {
@@ -76,43 +83,47 @@ export function NexusWidget({
   // Config tells us public vs private. Token restore only matters for
   // private, so it's nested here rather than a second effect racing this one.
   useEffect(() => {
+    if (!sessionId) return;
     let cancelled = false;
 
-    async function loadConfig() {
+    async function loadConfig(sid: string) {
       const resp = await fetch(`${baseUrl}/agents/${agentId}/widget-config`);
       const config = await resp.json();
       if (cancelled) return;
 
       setAgentConfig(config);
-      const lsToken = readStoredToken(agentId);
-      if (lsToken) {
-        setWidgetToken(lsToken);
+      const stored = readStoredToken(agentId);
+      console.log(stored)
+
+      if (stored) {
+        setWidgetToken(stored.token);
         setConfigLoaded(true);
+        if(stored.expired) {
+          setSessionExpired(true);
+        }
         return;
       }
       if (config.accessType === "public") {
-        await initSession();
+        await initSession(sid);
       }
       setConfigLoaded(true);
     }
 
-    if (sessionId) {
-      loadConfig();
-    }
+    loadConfig(sessionId);
     return () => { cancelled = true; };
   }, [agentId, baseUrl, sessionId]);
 
-  // EmailGate calls this on successful OTP verification.
+  // EmailGate calls this on successful OTP verification. Also used directly
+  // by initSession for the public, no-auth-step path.
   function handleAuthenticated(token: string, expiresAt: string) {
     storeToken(agentId, token, expiresAt);
     setWidgetToken(token);
   }
 
-  // useChat calls this when the agent core 401s. Same sessionId stays in
-  // place, so re-verifying continues the same conversation, not a new one.
+  // useChat calls this when the agent core 401s. Just raises the flag —
+  // see comment block above for why nothing is cleared yet.
   function handleSessionExpired() {
-    clearStoredToken(agentId);
-    setWidgetToken(null);
+    setSessionExpired(true);
   }
 
   // ──────────────────────────────────────────────────────────────────────
@@ -129,6 +140,32 @@ export function NexusWidget({
     widgetToken,
     onSessionExpired: handleSessionExpired,
   });
+
+  // "Reset session" — discard everything, start a brand-new conversation.
+  // Public: re-authed silently right away. Private: EmailGate handles it
+  // (showGate flips true automatically once widgetToken is null).
+  async function handleResetSession() {
+    clearStoredToken(agentId);
+    const freshSessionId = rotateSessionId(agentId);
+
+    setWidgetToken(null);
+    setSessionId(freshSessionId);
+    // reset();
+    setSessionExpired(false);
+
+    if (!isPrivate) {
+      await initSession(freshSessionId);
+    }
+  }
+
+  // "Continue this conversation" — private only. Same sessionId, so once
+  // re-verified the conversation picks up exactly where it left off.
+  // Messages are left alone — this is the point of the option.
+  function handleContinueSession() {
+    clearStoredToken(agentId);
+    setWidgetToken(null);
+    setSessionExpired(false);
+  }
 
   const isRight = position !== "bottom-left";
 
@@ -212,7 +249,6 @@ export function NexusWidget({
                   top: 10,
                   bottom: 10,
                   width: 380,
-                  height: "calc(100vh - 20px)",
                   opacity: 1,
                   [isRight ? "right" : "left"]: 10,
                   pointerEvents: "auto",
@@ -257,17 +293,28 @@ export function NexusWidget({
               />
             )}
 
-            {showChat && isOpen && <ChatPanel
-              agentName={agentName ?? 'Assistant'}
-              messages={messages}
-              isLoading={isLoading}
-              error={error ?? null}
-              primaryColor={primaryColor}
-              welcomeMessage={welcomeMessage}
-              onSend={send}
-              onClose={handleClose}
-              onToggleFullView={() => setIsFullView((prev) => !prev)}
-              isFullView={isFullView} />}
+            {showChat && isOpen && (
+              <SessionExpiredOverlay
+                expired={sessionExpired}
+                accessType={agentConfig?.accessType}
+                primaryColor={primaryColor}
+                onReset={handleResetSession}
+                onContinue={isPrivate ? handleContinueSession : undefined}
+              >
+                <ChatPanel
+                  agentName={agentName ?? 'Assistant'}
+                  messages={messages}
+                  isLoading={isLoading}
+                  error={error ?? null}
+                  primaryColor={primaryColor}
+                  welcomeMessage={welcomeMessage}
+                  onSend={send}
+                  onClose={handleClose}
+                  onToggleFullView={() => setIsFullView((prev) => !prev)}
+                  isFullView={isFullView}
+                />
+              </SessionExpiredOverlay>
+            )}
           </div>
         </div>
 
