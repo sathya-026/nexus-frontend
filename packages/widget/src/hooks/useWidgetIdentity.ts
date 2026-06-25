@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { storeToken, getOrCreateSessionId, readStoredToken, clearStoredToken, rotateSessionId } from "../session";
-import { AgentConfig } from "../types";
+import type { AgentConfig } from "../types";
 
 
 interface UseWidgetIdentityOptions {

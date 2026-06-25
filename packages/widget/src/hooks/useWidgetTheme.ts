@@ -1,6 +1,7 @@
 // useWidgetTheme.ts
 import { useEffect, useState } from "react";
-import { ThemeName, resolveTokens } from "../theme";
+import { resolveTokens } from "../theme";
+import type { ThemeName } from "../theme";
 
 export function useWidgetTheme(theme: ThemeName) {
   const [tokens, setTokens] = useState(() => resolveTokens(theme));

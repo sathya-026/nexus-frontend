@@ -7,4 +7,4 @@ export type {
   ChatPanelProps,
   SseEvent,
 } from "./types";
-export { useChat } from "./useChat";
+export { useChat } from "./hooks/useChat";

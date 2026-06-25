@@ -1,4 +1,5 @@
-import { CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
+import { useState } from "react";
 
 export function ButtonWithIcon({ onClick, type }: { onClick: () => void; type: "close" | "expand" }) {
     const [hoveredBtn, setHoveredBtn] = useState<boolean>(false);
@@ -41,7 +42,7 @@ export function ButtonWithIcon({ onClick, type }: { onClick: () => void; type: "
             onMouseLeave={() => setHoveredBtn(false)}
             style={ctrlBtn()}
         >
-           {current()}
+            {current()}
         </button>
     )
 }

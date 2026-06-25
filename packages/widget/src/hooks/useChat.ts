@@ -1,6 +1,6 @@
 // packages/widget/src/useChat.ts
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ChatMessage, SseEvent, UseChatOptions } from "./types";
+import type { ChatMessage, SseEvent, UseChatOptions } from "../types";
 
 
 async function* parseSseStream(
