@@ -8,6 +8,7 @@ import { DocumentList } from "../../components/DocumentList";
 import { UploadModal } from "../../components/UploadModal";
 import { useToast } from "../../../hooks/useToast";
 import { useRole } from "../../../hooks/useRole";
+import { PublicAgentWarning } from "../../components/PublicAgentWarning";
 
 type Ctx = { agent: Agent };
 
@@ -112,6 +113,9 @@ export function KnowledgeBase() {
       )}
 
       <div className="max-w-2xl space-y-8">
+        {
+          agent.accessType === 'public' && <PublicAgentWarning context="knowledge-base" />
+        }
 
         {/* ── Section 1: Upload ── */}
         {canEditDocuments && <section>

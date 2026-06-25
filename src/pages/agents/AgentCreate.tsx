@@ -256,7 +256,10 @@ export function AgentCreate() {
             <SectionHeading>Additional Settings</SectionHeading>
 
             <div>
-              <Label>Allowed Domains</Label>
+              <Label>Allowed Domains        
+                <span className="ml-1.5 normal-case tracking-normal text-white/20 font-normal">
+                — optional
+              </span></Label>
               <input
                 {...register("allowedDomains")}
                 type="text"
@@ -264,7 +267,7 @@ export function AgentCreate() {
                 className={inputCls(false)}
               />
               <Hint>
-                Comma-separated domains where the widget can be embedded.
+                Comma-separated domains where the widget can be embedded. Leave empty to allow all origins.
               </Hint>
             </div>
           </section>

@@ -13,6 +13,7 @@ import type { Agent, Tool } from "../../../types";
 import { toolSchemas, type ToolCreateFormData } from "../../../types/schemas";
 import { useToast } from "../../../hooks/useToast";
 import { useRole } from "../../../hooks/useRole";
+import { PublicAgentWarning } from "../../components/PublicAgentWarning";
 
 type Ctx = { agent: Agent };
 
@@ -301,8 +302,11 @@ export function ToolBuilder() {
     <div className="max-w-2xl space-y-6">
 
       {/* Header */}
+      {
+        agent.accessType === 'public' && <PublicAgentWarning context="tools" />
+      }
       <div className="flex items-center justify-between">
-        <div>
+        <div className="flex flex-col">
           <h2 className="text-white text-base font-medium">Tools</h2>
           <p className="text-white/30 text-sm mt-0.5">
             HTTP endpoints the agent can call during a conversation.

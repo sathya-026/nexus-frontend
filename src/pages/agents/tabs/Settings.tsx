@@ -283,9 +283,9 @@ export function Settings() {
           <div>
             <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">
               Allowed domains
-              {/* <span className="ml-1.5 normal-case tracking-normal text-white/20 font-normal">
+              <span className="ml-1.5 normal-case tracking-normal text-white/20 font-normal">
                 — optional
-              </span> */}
+              </span>
             </label>
             <input
               {...register("allowedDomains")}
@@ -293,7 +293,7 @@ export function Settings() {
               className={ic(false)}
             />
             <p className="text-white/20 text-xs mt-1.5">
-              Leave empty to allow all origins. Restrict before going to production.
+              Leave empty to allow all origins.
             </p>
           </div>
         </section>

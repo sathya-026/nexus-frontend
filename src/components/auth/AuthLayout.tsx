@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 
 const FEATURES = [
-  { icon: "⬡", label: "Multi-agent orchestration" },
+  // { icon: "⬡", label: "Multi-agent orchestration" },
   { icon: "⬡", label: "RAG-powered knowledge base" },
   { icon: "⬡", label: "Embeddable on any website"  },
 ];
