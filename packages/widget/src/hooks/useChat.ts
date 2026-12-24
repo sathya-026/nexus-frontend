@@ -1,6 +1,6 @@
 // packages/widget/src/useChat.ts
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ChatMessage, SseEvent, UseChatOptions } from "../types";
+import type { ChatError, ChatMessage, SseEvent, UseChatOptions } from "../types";
 
 
 async function* parseSseStream(
@@ -43,10 +43,15 @@ async function* parseSseStream(
 export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: BASE_URL, agentCoreUrl, onSessionExpired }: UseChatOptions) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ChatError | null>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const lastTurnRef = useRef<{
+    text: string;
+    userMsgId: string;
+    assistantMsgId: string;
+  } | null>(null);
 
   const fetchHistory = useCallback(async () => {
     setError(null);
@@ -86,10 +91,10 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
     } catch (err: any) {
       console.log(err)
       if (err.status != 404 && err?.name !== "AbortError") {
-        setError("Error Loading History");
+        setError({ message: "We couldn't load your chat history. You can still send a message." });
       }
     }
-  }, [agentId, sessionId, widgetToken]);
+  }, [agentId, sessionId, widgetToken, BASE_URL, onSessionExpired]);
 
   useEffect(() => {
     if (widgetToken) {
@@ -102,9 +107,8 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
     setIsLoading(false);
   }, []);
 
-
-  const send = useCallback(
-    async (text: string) => {
+  const sendMessage = useCallback(
+    async (text: string, isRetry = false) => {
       if (!text.trim() || isLoading || !widgetToken) return;
 
       abortRef.current?.abort();
@@ -113,13 +117,31 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
 
       setError(null);
 
-      const userMsgId = `u_${Date.now()}`;
-      const assistantMsgId = `a_${Date.now()}`;
+      const turn = isRetry ? lastTurnRef.current : null;
+      const userMsgId = turn?.userMsgId ?? `u_${Date.now()}`;
+      const assistantMsgId = turn?.assistantMsgId ?? `a_${Date.now()}`;
+      if (!isRetry) {
+        lastTurnRef.current = {
+          text: text.trim(),
+          userMsgId,
+          assistantMsgId,
+        };
+      } else {
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === assistantMsgId
+              ? { ...message, content: "" }
+              : message,
+          ),
+        );
+      }
 
-      setMessages((prev) => [
-        ...prev,
-        { id: userMsgId, role: "user", content: text.trim() },
-      ]);
+      if (!isRetry) {
+        setMessages((prev) => [
+          ...prev,
+          { id: userMsgId, role: "user", content: text.trim() },
+        ]);
+      }
       setIsLoading(true);
       try {
         const res = await fetch(`${agentCoreUrl}/chat`, {
@@ -142,11 +164,11 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
         }
 
         if (!res.ok || !res.body) {
-          throw new Error(`HTTP ${res.status}`);
+          throw new Error("We couldn't send your message. Please try again.");
         }
 
         setMessages((prev) => [
-          ...prev,
+          ...prev.filter((message) => message.id !== assistantMsgId),
           { id: assistantMsgId, role: "assistant", content: "" },
         ]);
 
@@ -169,28 +191,41 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
             case "done":
               break;
             case "error":
-              setError(event.message);
-              setMessages((prev) =>
-                prev.filter((m) => m.id !== assistantMsgId),
-              );
-              break;
+              setError({
+                message: event.message,
+                code: event.code,
+                retryable: event.retryable,
+                requestId: event.requestId,
+              });
+              return;
           }
         }
       } catch (err: any) {
         if (err?.name === "AbortError") return;
 
-        setError("Something went wrong. Please try again.");
-        setMessages((prev) =>
-          prev.filter(
-            (m) => m.id !== userMsgId && m.id !== assistantMsgId,
-          ),
-        );
+        setError({
+          message: "We couldn't send your message. Please check your connection and try again.",
+        });
       } finally {
         setIsLoading(false);
       }
     },
-    [agentId, isLoading, sessionId, widgetToken, accessType],
+    [agentCoreUrl, agentId, isLoading, sessionId, widgetToken, accessType, onSessionExpired],
   );
+
+  const send = useCallback((text: string) => sendMessage(text), [sendMessage]);
+
+  const retry = useCallback(() => {
+    const lastTurn = lastTurnRef.current;
+    if (lastTurn) void sendMessage(lastTurn.text, true);
+  }, [sendMessage]);
+
+  const startNewChat = useCallback(() => {
+    setMessages([]);
+    setConversationId(null);
+    setError(null);
+    lastTurnRef.current = null;
+  }, []);
 
   return {
     messages,
@@ -198,6 +233,8 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
     error,
     conversationId,
     send,
+    retry,
+    startNewChat,
     cancel,
   };
 }

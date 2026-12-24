@@ -7,6 +7,21 @@ export interface ChatMessage {
   content: string;
 }
 
+export type ChatErrorCode =
+  | "busy"
+  | "rate_limited"
+  | "unavailable"
+  | "too_long"
+  | "refused"
+  | "internal";
+
+export interface ChatError {
+  message: string;
+  code?: ChatErrorCode;
+  retryable?: boolean;
+  requestId?: string;
+}
+
 export interface UseChatOptions {
   agentId: string;
   accessType?: string;
@@ -21,7 +36,13 @@ export type SseEvent =
   | { type: "start"; conversationId: string }
   | { type: "token"; content: string }
   | { type: "done" }
-  | { type: "error"; message: string };
+  | {
+      type: "error";
+      message: string;
+      code?: ChatErrorCode;
+      retryable?: boolean;
+      requestId?: string;
+    };
 
 export interface NexusWidgetProps {
   agentId: string;
@@ -39,10 +60,12 @@ export interface ChatPanelProps {
   agentName: string;
   messages: ChatMessage[];
   isLoading: boolean;
-  error: string | null;
+  error: ChatError | null;
   primaryColor: string;
   welcomeMessage: string;
   onSend: (text: string) => void;
+  onRetry: () => void;
+  onStartNewChat: () => void;
   onClose: () => void;
 }
 

@@ -29,7 +29,7 @@ export function NexusWidget({
   const { tokens } = useWidgetTheme(theme);
 
   // Conversation.
-  const { messages, isLoading, error, send, cancel } = useChat({
+  const { messages, isLoading, error, send, retry, startNewChat, cancel } = useChat({
     agentId,
     accessType: identity.agentConfig?.accessType,
     baseUrl,
@@ -52,6 +52,11 @@ export function NexusWidget({
   // (messages) — that's the one piece of cross-hook coordination, and it
   // stays visible here rather than hidden inside either hook.
   async function handleResetSession() {
+    await identity.prepareReset();
+  }
+
+  async function handleStartNewChat() {
+    startNewChat();
     await identity.prepareReset();
   }
 
@@ -144,6 +149,8 @@ export function NexusWidget({
                 primaryColor={primaryColor}
                 welcomeMessage={welcomeMessage}
                 onSend={send}
+                onRetry={retry}
+                onStartNewChat={handleStartNewChat}
                 onClose={handleClose}
                 onToggleFullView={() => setIsFullView((prev) => !prev)}
                 isFullView={isFullView}

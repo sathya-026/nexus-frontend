@@ -95,6 +95,8 @@ export function ChatPanel({
   primaryColor,
   welcomeMessage,
   onSend,
+  onRetry,
+  onStartNewChat,
   onClose,
   isFullView,
   onToggleFullView,
@@ -416,12 +418,103 @@ export function ChatPanel({
                 {isLoading && <TypingIndicator color={primaryColor} agentName={agentName} />}
 
                 {error && (
-                  <p style={{
-                    textAlign: "center", fontSize: 12,
-                    padding: "4px 0", color: "var(--nx-error)",
-                  }}>
-                    {error}
-                  </p>
+                  <div
+                    role="alert"
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 10,
+                      padding: "12px 14px",
+                      border: "1px solid color-mix(in srgb, var(--nx-error) 28%, transparent)",
+                      borderRadius: 12,
+                      background: "color-mix(in srgb, var(--nx-error) 7%, var(--nx-bg))",
+                      color: "var(--nx-text)",
+                    }}
+                  >
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        flexShrink: 0,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        width: 22,
+                        height: 22,
+                        borderRadius: "50%",
+                        background: "color-mix(in srgb, var(--nx-error) 14%, transparent)",
+                        color: "var(--nx-error)",
+                        fontSize: 14,
+                        fontWeight: 700,
+                      }}
+                    >
+                      !
+                    </span>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <p style={{
+                        margin: 0,
+                        fontSize: 13,
+                        lineHeight: 1.5,
+                        whiteSpace: "pre-wrap",
+                        overflowWrap: "anywhere",
+                      }}>
+                        {error.message}
+                      </p>
+                      {error.requestId && (
+                        <p style={{
+                          margin: "5px 0 0",
+                          color: "var(--nx-text-muted)",
+                          fontSize: 11,
+                        }}>
+                          Ref: {error.requestId}
+                        </p>
+                      )}
+                      {(error.retryable === true || error.code === "too_long") && (
+                        <div style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: 8,
+                          marginTop: 10,
+                        }}>
+                          {error.retryable === true && (
+                            <button
+                              onClick={onRetry}
+                              style={{
+                                padding: "6px 11px",
+                                border: "none",
+                                borderRadius: 7,
+                                background: primaryColor,
+                                color: "#fff",
+                                fontFamily: "inherit",
+                                fontSize: 12,
+                                fontWeight: 600,
+                                cursor: "pointer",
+                              }}
+                            >
+                              Try again
+                            </button>
+                          )}
+                          {error.code === "too_long" && (
+                            <button
+                              onClick={onStartNewChat}
+                              style={{
+                                padding: "6px 11px",
+                                border: "1px solid var(--nx-border)",
+                                borderRadius: 7,
+                                background: "var(--nx-bg)",
+                                color: "var(--nx-text)",
+                                fontFamily: "inherit",
+                                fontSize: 12,
+                                fontWeight: 600,
+                                cursor: "pointer",
+                              }}
+                            >
+                              Start a new chat
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 )}
 
                 <div ref={bottomRef} />
