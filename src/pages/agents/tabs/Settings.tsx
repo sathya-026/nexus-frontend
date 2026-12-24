@@ -210,7 +210,7 @@ export function Settings() {
               >
                 <option value="openai">OpenAI</option>
                 <option disabled value="anthropic">Anthropic</option>
-                <option disabled value="google">Google</option>
+                <option value="gemini">Google</option>
               </select>
               {errors.llmProvider && <FieldError>{errors.llmProvider.message}</FieldError>}
             </div>
