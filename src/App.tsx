@@ -49,14 +49,10 @@ export default function App() {
                   <Route path="/agents/new" element={<AgentList />} />
                   {/* AgentDetail hosts the unified workspace and settings modal. */}
                   <Route path="/agents/:id" element={<AgentDetail />}>
-                    <Route index element={<Navigate to="knowledge" replace />} />
-                    <Route path="test" element={<TestPanel />} />
-                    <Route path="knowledge" element={<KnowledgeBase />} />
-                    <Route path="tools" element={<ToolBuilder />} />
-                    <Route path="embed" element={<EmbedCode />} />
-                    <Route path="settings" element={<Settings />} />
+                  <Route index element={<AgentWorkspace />} />
                   </Route>
                   <Route path="/analytics" element={<Analytics />} />
+                  <Route path="/mcp" element={<Mcp />} />
                   <Route path="/team" element={<Team />} />
                 </Route>
               </Route>
