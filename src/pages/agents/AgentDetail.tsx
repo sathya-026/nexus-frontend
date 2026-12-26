@@ -1,29 +1,16 @@
 // src/pages/agents/AgentDetail.tsx
-import { useMemo } from "react";
-import { NavLink, Outlet, useNavigate, useParams } from "react-router-dom";
+import { useState } from "react";
+import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { useAgent } from "../../hooks/useAgents";
 import { useRole } from "../../hooks/useRole";
-
-const TABS = [
-  { to: "test", label: "Test panel", icon: "ti-message-circle" },
-  { to: "knowledge", label: "Knowledge base", icon: "ti-files" },
-  { to: "tools", label: "Tools", icon: "ti-plug" },
-  { to: "embed", label: "Embed", icon: "ti-code" },
-  { to: "settings", label: "Settings", icon: "ti-settings" },
-];
+import { Settings } from "./tabs/Settings";
 
 export function AgentDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { canManageAgents, canManageTools } = useRole();
+  const { canManageAgents } = useRole();
   const { data: agent, isLoading } = useAgent(id!);
-
-  const updatedTabs = useMemo(() => {
-    if (!canManageAgents) {
-      return TABS.filter((t) => t.to != 'settings' && t.to != 'embed')
-    }
-    return TABS;
-  }, [canManageAgents, canManageTools])
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -51,46 +38,36 @@ export function AgentDetail() {
           Agents
         </button>
 
-        <div className="flex items-center gap-3 mb-5">
-          <h1 className="text-white font-medium text-xl">{agent.name}</h1>
-          <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${agent.isActive
-            ? "bg-emerald-500/10 text-emerald-400"
-            : "bg-white/5 text-white/25"
-            }`}>
-            {agent.isActive ? "Active" : "Inactive"}
-          </span>
-        </div>
-
-        {/* Tab nav */}
-        <nav className="flex gap-0.5 -mb-px" role="tablist">
-          {updatedTabs.map(({ to, label, icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              role="tab"
-              className={({ isActive }) =>
-                `flex items-center gap-2 px-4 py-2.5 text-sm border-b-2 transition-colors ${isActive
-                  ? "border-amber-400 text-amber-400"
-                  : "border-transparent text-white/30 hover:text-white/60"
-                }`
-              }
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <h1 className="truncate text-xl font-medium text-white">{agent.name}</h1>
+            <span className={`shrink-0 text-[11px] px-2 py-0.5 rounded-full font-medium ${agent.isActive
+              ? "bg-emerald-500/10 text-emerald-400"
+              : "bg-white/5 text-white/25"
+              }`}>
+              {agent.isActive ? "Active" : "Inactive"}
+            </span>
+          </div>
+          {canManageAgents && (
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="flex shrink-0 items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-white/60 transition-colors hover:border-white/20 hover:bg-white/5 hover:text-white"
             >
-              <i className={`ti ${icon} text-sm`} aria-hidden="true" />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
+              <i className="ti ti-settings" aria-hidden="true" />
+              <span className="hidden sm:inline">Settings</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* ── Tab content ─────────────────────────────────────────── */}
-      <div className="flex-1 p-8">
-        {/*
-          agent is passed via Outlet context so each tab can access it
-          without re-fetching. Tabs use: useOutletContext<{ agent: Agent }>()
-        */}
+      <div className="flex-1 px-5 py-6 sm:px-8">
         <Outlet context={{ agent }} />
       </div>
 
+      {settingsOpen && canManageAgents && (
+        <Settings agent={agent} onClose={() => setSettingsOpen(false)} />
+      )}
     </div>
   );
 }

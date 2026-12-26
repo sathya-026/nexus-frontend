@@ -1,5 +1,6 @@
 // src/pages/agents/AgentCreate.tsx
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useCreateAgent } from "../../hooks/useAgents";
@@ -9,9 +10,9 @@ import { useToast } from "../../hooks/useToast";
 
 // ── Shared field primitives ─────────────────────────────────────────────────
 
-function Label({ children }: { children: React.ReactNode }) {
+function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor: string }) {
   return (
-    <label className="block text-xs text-white/40 mb-1.5 font-medium uppercase tracking-wider">
+    <label htmlFor={htmlFor} className="block text-xs text-white/50 mb-1.5 font-medium">
       {children}
     </label>
   );
@@ -42,7 +43,7 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
-// ── Page ────────────────────────────────────────────────────────────────────
+// ── Modal ───────────────────────────────────────────────────────────────────
 
 export function AgentCreate() {
   const navigate = useNavigate();
@@ -69,7 +70,16 @@ export function AgentCreate() {
   const watchedProvider = watch("llmProvider");
   const availableModels = LLM_MODELS[watchedProvider];
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isSubmitting) navigate("/agents");
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSubmitting, navigate]);
+
   const onSubmit = async (data: AgentCreateFormData) => {
+    console.log(data)
     const agent = await createAgent.mutateAsync({
       name: data.name,
       systemPrompt: data.systemPrompt,
@@ -95,205 +105,213 @@ export function AgentCreate() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-surface-base to-surface-raised p-6 lg:p-12">
-      <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <div className="mb-12">
-          <h1 className="text-4xl font-light text-white mb-2">New Agent</h1>
-          <p className="text-white/40">
-            Configure your AI agent's behavior, knowledge base, and appearance.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-8">
-          {/* ─── Core Configuration ───────────────────────────────── */}
-          <section>
-            <SectionHeading>Core Configuration</SectionHeading>
-
-            <div className="space-y-4">
-              {/* Name */}
-              <div>
-                <Label>Agent Name</Label>
-                <input
-                  {...register("name")}
-                  type="text"
-                  placeholder="e.g., Support Assistant"
-                  className={inputCls(!!errors.name)}
-                />
-                {errors.name && <FieldError>{errors.name.message}</FieldError>}
-              </div>
-
-              {/* System Prompt */}
-              <div>
-                <Label>System Prompt</Label>
-                <textarea
-                  {...register("systemPrompt")}
-                  rows={5}
-                  placeholder="You are a helpful customer support assistant..."
-                  className={`${inputCls(!!errors.systemPrompt)} resize-none`}
-                />
-                {errors.systemPrompt && (
-                  <FieldError>{errors.systemPrompt.message}</FieldError>
-                )}
-                <Hint>This shapes the agent's behavior and personality.</Hint>
-              </div>
-
-
-              {/* Access Type */}
-              <div>
-                <Label>Access</Label>
-                <select
-                  {...register("accessType")}
-                  className={`${inputCls(false)} cursor-pointer`}
-                >
-                  <option value="private">Private</option>
-                  <option value="public">Public</option>
-                </select>
-                {errors.accessType && (
-                  <FieldError>{errors.accessType.message}</FieldError>
-                )}
-              </div>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm sm:p-6"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !isSubmitting) navigate("/agents");
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-agent-title"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11111d] shadow-2xl shadow-black/50"
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-white/[0.07] px-5 py-5 sm:px-7">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
+              <i className="ti ti-sparkles text-xl" aria-hidden="true" />
             </div>
-          </section>
-
-          {/* ─── Widget Appearance ────────────────────────────────── */}
-          <section>
-            <SectionHeading>Widget Appearance</SectionHeading>
-
-            <div className="space-y-4">
-              {/* Welcome Message */}
-              <div>
-                <Label>Welcome Message</Label>
-                <input
-                  {...register("welcomeMessage")}
-                  type="text"
-                  placeholder="Hi! How can I help you today?"
-                  className={inputCls(!!errors.welcomeMessage)}
-                />
-                {errors.welcomeMessage && (
-                  <FieldError>{errors.welcomeMessage.message}</FieldError>
-                )}
-              </div>
-
-              {/* Color */}
-              <div className="grid grid-cols-[1fr_100px] gap-4">
-                <div>
-                  <Label>Primary Color</Label>
-                  <input
-                    {...register("primaryColor")}
-                    type="text"
-                    placeholder="#f59e0b"
-                    className={inputCls(!!errors.primaryColor)}
-                  />
-                  {errors.primaryColor && (
-                    <FieldError>{errors.primaryColor.message}</FieldError>
-                  )}
-                  <Hint>Hex format, e.g., #f59e0b</Hint>
-                </div>
-                <div>
-                  <Label>Preview</Label>
-                  <div
-                    style={{ backgroundColor: watchedColor }}
-                    className="w-full h-12 rounded-lg border border-surface-border"
-                  />
-                </div>
-              </div>
-
-              {/* Position */}
-              <div>
-                <Label>Position</Label>
-                <select
-                  {...register("position")}
-                  className={`${inputCls(false)} cursor-pointer`}
-                >
-                  <option value="bottom-right">Bottom Right</option>
-                  <option value="bottom-left">Bottom Left</option>
-                </select>
-              </div>
-            </div>
-          </section>
-
-          {/* ─── LLM Configuration ────────────────────────────────── */}
-          <section>
-            <SectionHeading>LLM Configuration</SectionHeading>
-
-            <div className="grid grid-cols-2 gap-4">
-              {/* Provider */}
-              <div>
-                <Label>Provider</Label>
-                <select
-                  {...register("llmProvider")}
-                  className={`${inputCls(false)} cursor-pointer`}
-                >
-                  <option value="openai">OpenAI</option>
-                  <option disabled value="anthropic">Anthropic</option>
-                  <option disabled value="google">Google</option>
-                </select>
-              </div>
-
-              {/* Model */}
-              <div>
-                <Label>Model</Label>
-                <select
-                  {...register("llmModel")}
-                  className={`${inputCls(!!errors.llmModel)} cursor-pointer`}
-                >
-                  {availableModels.map((m) => (
-                    <option key={m.value} value={m.value}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-                {errors.llmModel && (
-                  <FieldError>{errors.llmModel.message}</FieldError>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* ─── Additional Settings ───────────────────────────────── */}
-          <section>
-            <SectionHeading>Additional Settings</SectionHeading>
-
             <div>
-              <Label>Allowed Domains        
-                <span className="ml-1.5 normal-case tracking-normal text-white/20 font-normal">
-                — optional
-              </span></Label>
+              <h1 id="create-agent-title" className="text-xl font-medium text-white">Create a new agent</h1>
+              <p className="mt-1 text-sm text-white/40">
+                Set the basics now. You can refine the agent and its tools later.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="Close create agent dialog"
+            disabled={isSubmitting}
+            onClick={() => navigate("/agents")}
+            className="rounded-lg p-2 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80 disabled:opacity-40"
+          >
+            <i className="ti ti-x" aria-hidden="true" />
+          </button>
+        </header>
+
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
+          <div className="space-y-7 overflow-y-auto px-5 py-6 sm:px-7">
+            <section>
+              <SectionHeading>Agent basics</SectionHeading>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="agent-name">Agent name</Label>
+                  <input
+                    {...register("name")}
+                    id="agent-name"
+                    type="text"
+                    placeholder="e.g., Support Assistant"
+                    className={inputCls(!!errors.name)}
+                  />
+                  {errors.name && <FieldError>{errors.name.message}</FieldError>}
+                </div>
+
+                <div>
+                  <Label htmlFor="agent-system-prompt">Instructions</Label>
+                  <textarea
+                    {...register("systemPrompt")}
+                    id="agent-system-prompt"
+                    rows={4}
+                    placeholder="Describe what this agent does, who it helps, and how it should respond."
+                    className={`${inputCls(!!errors.systemPrompt)} resize-y`}
+                  />
+                  {errors.systemPrompt && <FieldError>{errors.systemPrompt.message}</FieldError>}
+                  <Hint>These instructions guide the agent’s behavior and personality.</Hint>
+                </div>
+
+                <div>
+                  <Label htmlFor="agent-access">Who can use this agent?</Label>
+                  <select
+                    {...register("accessType")}
+                    id="agent-access"
+                    className={`${inputCls(false)} cursor-pointer`}
+                  >
+                    <option value="private">Private — only people in your workspace</option>
+                    <option value="public">Public — anyone with access to the widget</option>
+                  </select>
+                  {errors.accessType && <FieldError>{errors.accessType.message}</FieldError>}
+                </div>
+              </div>
+            </section>
+
+            <section className="border-t border-white/[0.06] pt-6">
+              <SectionHeading>AI model</SectionHeading>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <Label htmlFor="agent-provider">Provider</Label>
+                  <select
+                    {...register("llmProvider")}
+                    id="agent-provider"
+                    className={`${inputCls(false)} cursor-pointer`}
+                  >
+                    <option value="openai">OpenAI</option>
+                    <option disabled value="anthropic">Anthropic</option>
+                    <option value="gemini">Google</option>
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="agent-model">Model</Label>
+                  <select
+                    {...register("llmModel")}
+                    id="agent-model"
+                    className={`${inputCls(!!errors.llmModel)} cursor-pointer`}
+                  >
+                    {availableModels.map((model) => (
+                      <option key={model.value} value={model.value}>{model.label}</option>
+                    ))}
+                  </select>
+                  {errors.llmModel && <FieldError>{errors.llmModel.message}</FieldError>}
+                </div>
+              </div>
+            </section>
+
+            <section className="border-t border-white/[0.06] pt-6">
+              <SectionHeading>Widget appearance</SectionHeading>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="agent-welcome">Welcome message</Label>
+                  <input
+                    {...register("welcomeMessage")}
+                    id="agent-welcome"
+                    type="text"
+                    placeholder="Hi! How can I help you today?"
+                    className={inputCls(!!errors.welcomeMessage)}
+                  />
+                  {errors.welcomeMessage && <FieldError>{errors.welcomeMessage.message}</FieldError>}
+                </div>
+
+                <div className="grid grid-cols-[minmax(0,1fr)_88px] gap-4">
+                  <div>
+                    <Label htmlFor="agent-color">Accent color</Label>
+                    <input
+                      {...register("primaryColor")}
+                      id="agent-color"
+                      type="text"
+                      placeholder="#f59e0b"
+                      className={inputCls(!!errors.primaryColor)}
+                    />
+                    {errors.primaryColor && <FieldError>{errors.primaryColor.message}</FieldError>}
+                    <Hint>Use a hex color, such as #f59e0b.</Hint>
+                  </div>
+                  <div>
+                    <span className="mb-1.5 block text-xs font-medium text-white/50">Preview</span>
+                    <div
+                      aria-label="Accent color preview"
+                      style={{ backgroundColor: watchedColor }}
+                      className="h-[42px] rounded-lg border border-white/10 shadow-inner"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="agent-position">Widget position</Label>
+                  <select
+                    {...register("position")}
+                    id="agent-position"
+                    className={`${inputCls(false)} cursor-pointer`}
+                  >
+                    <option value="bottom-right">Bottom right</option>
+                    <option value="bottom-left">Bottom left</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section className="border-t border-white/[0.06] pt-6">
+              <SectionHeading>Allowed domains <span className="font-normal normal-case tracking-normal text-white/25">(optional)</span></SectionHeading>
+              <Label htmlFor="agent-domains">Where the widget can be embedded</Label>
               <input
                 {...register("allowedDomains")}
+                id="agent-domains"
                 type="text"
                 placeholder="example.com, app.example.com"
                 className={inputCls(false)}
               />
-              <Hint>
-                Comma-separated domains where the widget can be embedded. Leave empty to allow all origins.
-              </Hint>
-            </div>
-          </section>
+              <Hint>Comma-separated domains. Leave empty to allow all origins.</Hint>
+            </section>
+          </div>
 
-          {/* ─── Actions ──────────────────────────────────────────── */}
-          <div className="flex gap-3 pt-6 border-t border-surface-border">
+          <footer className="flex flex-col-reverse gap-3 border-t border-white/[0.07] bg-[#11111d] px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={() => navigate("/agents")}
-              className="flex-1 px-4 py-2.5 border border-surface-border rounded-lg text-white/60 hover:text-white
-                         hover:border-white/20 transition-colors font-medium"
+              className="rounded-lg border border-white/10 px-5 py-2.5 text-sm font-medium text-white/60 transition-colors hover:border-white/20 hover:text-white disabled:opacity-40"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 px-4 py-2.5 bg-gradient-to-r from-amber-400 to-orange-400 text-black
-                         rounded-lg font-medium hover:shadow-lg hover:shadow-amber-400/20
-                         disabled:opacity-50 transition-all"
+              className="flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-amber-400 to-orange-400 px-5 py-2.5 text-sm font-semibold text-black transition-all hover:shadow-lg hover:shadow-amber-400/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isSubmitting ? "Creating..." : "Create Agent"}
+              {isSubmitting ? (
+                <>
+                  <i className="ti ti-loader-2 animate-spin" aria-hidden="true" />
+                  Creating agent…
+                </>
+              ) : (
+                <>
+                  <i className="ti ti-plus" aria-hidden="true" />
+                  Create agent
+                </>
+              )}
             </button>
-          </div>
+          </footer>
         </form>
-      </div>
+      </section>
     </div>
   );
 }

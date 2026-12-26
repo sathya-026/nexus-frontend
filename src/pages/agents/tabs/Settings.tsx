@@ -1,6 +1,6 @@
 // src/pages/agents/tabs/Settings.tsx
-import { useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -8,8 +8,6 @@ import { AgentAccessEnum, type Agent } from "../../../types";
 import { useUpdateAgent, useDeleteAgent } from "../../../hooks/useAgents";
 import { LLM_MODELS } from "../../../common/constants";
 import { useToast } from "../../../hooks/useToast";
-
-type Ctx = { agent: Agent };
 
 // ── Shared field primitives ─────────────────────────────────────────────────
 
@@ -63,13 +61,26 @@ const ic = (err: boolean) =>
    ${err ? "border-red-500/40 focus:ring-red-500/20"
     : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"}`;
 
-export function Settings() {
-  const { agent } = useOutletContext<Ctx>();
+export function Settings({
+  agent,
+  onClose,
+}: {
+  agent: Agent;
+  onClose: () => void;
+}) {
   const navigate = useNavigate();
   const toast = useToast();
   const updateAgent = useUpdateAgent(agent.id);
   const deleteAgent = useDeleteAgent();
   const [deleteErr, setDeleteErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   const {
     register, handleSubmit, watch, setValue, reset,
@@ -130,8 +141,37 @@ export function Settings() {
   };
 
   return (
-    <div className="max-w-[640px]">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-10">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="agent-settings-title"
+        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11111d] shadow-2xl"
+      >
+        <header className="flex items-center justify-between border-b border-white/[0.07] px-6 py-4">
+          <div>
+            <h2 id="agent-settings-title" className="text-base font-medium text-white">Agent settings</h2>
+            <p className="mt-1 text-xs text-white/35">Manage identity, model, widget appearance, and security.</p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close agent settings"
+            onClick={onClose}
+            className="rounded-lg p-2 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80"
+          >
+            <i className="ti ti-x" aria-hidden="true" />
+          </button>
+        </header>
+
+        <div className="min-h-0 overflow-y-auto p-5 sm:p-6">
+          <div className="mx-auto max-w-[640px]">
+            <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-10">
 
         {/* ── Identity ───────────────────────────────────────── */}
         <section>
@@ -310,31 +350,35 @@ export function Settings() {
           </button>
         </div>
 
-      </form>
+            </form>
 
-      {/* ── Danger zone ────────────────────────────────────────── */}
-      <div className="mt-16 pt-8 border-t border-red-500/15">
-        <SectionHeading>Danger zone</SectionHeading>
-        <div className="flex items-center justify-between p-4 rounded-xl
+            {/* ── Danger zone ────────────────────────────────────────── */}
+            <div className="mt-16 pt-8 border-t border-red-500/15">
+              <SectionHeading>Danger zone</SectionHeading>
+              <div className="flex items-center justify-between p-4 rounded-xl
                         border border-red-500/15 bg-red-500/5">
-          <div>
-            <p className="text-white/60 text-sm font-medium">Delete this agent</p>
-            <p className="text-white/25 text-xs mt-0.5">
-              Permanently removes all documents, tools, and conversation history.
-            </p>
-          </div>
-          <button
-            onClick={handleDelete}
-            className="shrink-0 ml-4 px-4 py-2 border border-red-500/30 text-red-400
+                <div>
+                  <p className="text-white/60 text-sm font-medium">Delete this agent</p>
+                  <p className="text-white/25 text-xs mt-0.5">
+                    Permanently removes all documents, tools, and conversation history.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  className="shrink-0 ml-4 px-4 py-2 border border-red-500/30 text-red-400
                        hover:bg-red-500/10 text-sm rounded-lg transition-colors"
-          >
-            Delete agent
-          </button>
+                >
+                  Delete agent
+                </button>
+              </div>
+              {deleteErr && (
+                <p className="mt-3 text-xs text-red-400">{deleteErr}</p>
+              )}
+            </div>
+          </div>
         </div>
-        {deleteErr && (
-          <p className="mt-3 text-xs text-red-400">{deleteErr}</p>
-        )}
-      </div>
+      </section>
     </div>
   );
 }

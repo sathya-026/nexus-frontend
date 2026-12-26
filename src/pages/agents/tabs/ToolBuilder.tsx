@@ -1,6 +1,6 @@
 // src/pages/agents/tabs/ToolBuilder.tsx
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useOutletContext } from "react-router-dom";
 import {
@@ -10,6 +10,9 @@ import {
   useUpdateTool,
 } from "../../../hooks/useTools";
 import type { Agent, Tool } from "../../../types";
+import type { ToolView } from "../../../api/mcp";
+import { McpToolPickerModal } from "../../../components/McpToolPickerModal";
+import { useAgentMcpTools, useMcpServers } from "../../../hooks/useMcp";
 import { toolSchemas, type ToolCreateFormData } from "../../../types/schemas";
 import { useToast } from "../../../hooks/useToast";
 import { useRole } from "../../../hooks/useRole";
@@ -47,6 +50,61 @@ function FLabel({ children }: { children: React.ReactNode }) {
 
 function FError({ children }: { children: React.ReactNode }) {
   return <p className="mt-1 text-xs text-red-400">{children}</p>;
+}
+
+function ToolFormModal({
+  editing,
+  onClose,
+  children,
+}: {
+  editing: Tool | null;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="http-tool-modal-title"
+        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11111d] shadow-2xl"
+      >
+        <header className="flex items-center justify-between border-b border-white/[0.07] px-6 py-4">
+          <div>
+            <h2 id="http-tool-modal-title" className="text-base font-medium text-white">
+              {editing ? "Edit HTTP tool" : "Add HTTP endpoint"}
+            </h2>
+            <p className="mt-1 text-xs text-white/35">
+              Configure the endpoint and parameters this agent can call.
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Close HTTP tool form"
+            onClick={onClose}
+            className="rounded-lg p-2 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80"
+          >
+            <i className="ti ti-x" aria-hidden="true" />
+          </button>
+        </header>
+        <div className="min-h-0 overflow-y-auto p-5 sm:p-6">{children}</div>
+      </section>
+    </div>
+  );
 }
 
 // ── Tool form ───────────────────────────────────────────────────────────────
@@ -107,41 +165,32 @@ function ToolForm({
       isActive: data.isActive,
     };
 
-    if (editing) {
-      await updateTool.mutateAsync({
-        id: editing.id,
-        data: { ...payload, headers: null },
-      }, {
-        onSuccess: () => {
-          toast.success('Tool updated successfully');
-        },
-        onError: () => {
-          toast.error('Failed to update tool', { description: 'Please try again later!' });
-        }
-      });
-    } else {
-      await createTool.mutateAsync(payload, {
-        onSuccess: () => {
-          toast.success('Tool created successfully');
-        },
-        onError: () => {
-          toast.error('Failed to create tool', { description: 'Please try again later!' });
-        }
-      });
+    try {
+      if (editing) {
+        await updateTool.mutateAsync({
+          id: editing.id,
+          data: { ...payload, headers: null },
+        });
+        toast.success("Tool updated successfully");
+      } else {
+        await createTool.mutateAsync(payload);
+        toast.success("Tool created successfully");
+      }
+      onDone();
+    } catch {
+      toast.error(
+        editing ? "Failed to update tool" : "Failed to create tool",
+        { description: "Please review the tool details and try again." },
+      );
     }
-    onDone();
   };
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="bg-surface-raised border border-surface-border rounded-xl p-6 space-y-5"
+      className="space-y-5"
     >
-      <h3 className="text-white text-sm font-medium">
-        {editing ? "Edit tool" : "New tool"}
-      </h3>
-
       {/* Name */}
       <div>
         <FLabel>Function name</FLabel>
@@ -289,108 +338,203 @@ export function ToolBuilder() {
   const { agent } = useOutletContext<Ctx>();
   const { canManageTools } = useRole();
   const { data: tools = [], isLoading } = useTools(agent.id);
+  const { data: agentTools = [], isLoading: agentToolsLoading, error: agentToolsError } = useAgentMcpTools(agent.id);
+  const { data: mcpServers = [], isLoading: mcpServersLoading, error: mcpServersError } = useMcpServers();
   const deleteTool = useDeleteTool(agent.id);
 
   const [formOpen, setFormOpen] = useState(false);
+  const [mcpPickerOpen, setMcpPickerOpen] = useState(false);
   const [editing, setEditing] = useState<Tool | null>(null);
 
   const openCreate = () => { setEditing(null); setFormOpen(true); };
   const openEdit = (t: Tool) => { setEditing(t); setFormOpen(true); };
   const closeForm = () => { setFormOpen(false); setEditing(null); };
+  const httpTools = tools.filter((tool) => tool.type === "http");
+  const assignedMcpTools = agentTools.filter(
+    (tool) => tool.type === "mcp_internal" || tool.type === "mcp_external",
+  );
+  const assignedPlatformTools = assignedMcpTools.filter((tool) => tool.type === "mcp_internal");
+  const assignedImportedTools = assignedMcpTools.filter((tool) => tool.type === "mcp_external");
+  const serverNames = new Map(mcpServers.map((server) => [server.id, server.name]));
+  const isToolsLoading = isLoading || agentToolsLoading;
+  const hasTools = httpTools.length > 0 || assignedMcpTools.length > 0;
+
+  const renderMcpTool = (tool: ToolView) => {
+    const isActive = tool.isEnabled ?? tool.isActive;
+    const sourceName = tool.mcpServerId ? serverNames.get(tool.mcpServerId) : undefined;
+    const isPlatform = tool.type === "mcp_internal";
+    return (
+      <div
+        key={tool.id}
+        className="flex items-center gap-3 rounded-lg border border-surface-border bg-surface-raised px-4 py-3"
+      >
+        <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+          isPlatform ? "bg-violet-400/10 text-violet-200/75" : "bg-sky-400/10 text-sky-200/75"
+        }`}>
+          {isPlatform ? "PLATFORM" : "MCP"}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-sm text-white/75">{tool.name}</p>
+          <p className="mt-0.5 truncate text-xs text-white/30">
+            {sourceName || (isPlatform ? "Platform tools" : "Imported MCP")}
+            {(tool.descriptionOverride || tool.description) && ` · ${tool.descriptionOverride || tool.description}`}
+          </p>
+        </div>
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+          isActive ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-white/25"
+        }`}>
+          {isActive ? "Active" : "Inactive"}
+        </span>
+      </div>
+    );
+  };
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-3xl space-y-6">
 
       {/* Header */}
       {
         agent.accessType === 'public' && <PublicAgentWarning context="tools" />
       }
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col">
           <h2 className="text-white text-base font-medium">Tools</h2>
           <p className="text-white/30 text-sm mt-0.5">
-            HTTP endpoints the agent can call during a conversation.
+            HTTP endpoints and MCP tools available to this agent.
           </p>
         </div>
-        {!formOpen && canManageTools && (
-          <button
-            onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400
-                       text-surface text-sm font-medium rounded-lg transition-colors"
-          >
-            <i className="ti ti-plus text-sm" aria-hidden="true" />
-            New tool
-          </button>
+        {canManageTools && (
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={openCreate}
+              className="flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/5"
+            >
+              <i className="ti ti-plus text-sm" aria-hidden="true" />
+              Add HTTP tool
+            </button>
+            <button
+              type="button"
+              disabled={mcpServersLoading || !!mcpServersError}
+              onClick={() => setMcpPickerOpen(true)}
+              className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <i className="ti ti-plug-connected text-sm" aria-hidden="true" />
+              Add MCP tools
+            </button>
+          </div>
         )}
       </div>
 
-      {/* Form */}
-      {formOpen && (
-        <ToolForm agentId={agent.id} editing={editing} onDone={closeForm} />
+      {!canManageTools && (
+        <p className="rounded-lg border border-amber-500/15 bg-amber-500/[0.04] p-3 text-xs text-amber-200/70">
+          You can view the tools assigned to this agent, but only admins and owners can add or edit tools.
+        </p>
+      )}
+      {mcpServersError && canManageTools && (
+        <p role="alert" className="rounded-lg border border-red-500/15 bg-red-500/[0.04] p-3 text-xs text-red-400">
+          Could not load MCP connections. Refresh the page before adding MCP tools.
+        </p>
       )}
 
-      {/* Tool list */}
-      {isLoading ? (
+      {isToolsLoading ? (
         <div className="space-y-2">
           {[...Array(2)].map((_, i) => (
             <div key={i} className="h-16 bg-surface-raised border border-surface-border
                                     rounded-lg animate-pulse" />
           ))}
         </div>
-      ) : tools.length === 0 && !formOpen ? (
+      ) : agentToolsError ? (
+        <p role="alert" className="rounded-lg border border-red-500/15 bg-red-500/[0.04] p-4 text-sm text-red-400">
+          Could not load this agent’s assigned MCP tools.
+        </p>
+      ) : !hasTools ? (
         <div className="border border-dashed border-surface-border rounded-xl p-12 text-center">
           <i className="ti ti-plug text-2xl text-white/10 block mb-3" aria-hidden="true" />
           <p className="text-white/30 text-sm">No tools configured</p>
           <p className="text-white/15 text-xs mt-1">
-            Connect APIs your agent can call during conversations
+            Add an HTTP endpoint or choose platform and imported MCP tools.
           </p>
         </div>
       ) : (
-        <div className="space-y-2">
-          {tools.map((tool) => (
-            <div
-              key={tool.id}
-              className="flex items-center gap-3 bg-surface-raised border border-surface-border
-                         rounded-lg px-4 py-3"
-            >
-              <span className="shrink-0 text-[10px] font-mono font-medium px-1.5 py-0.5
-                               bg-white/5 text-white/30 rounded">
-                {tool.httpMethod}
-              </span>
-              <div className="flex-1 min-w-0">
-                <p className="text-white/70 text-sm font-mono">{tool.name}</p>
-                <p className="text-white/25 text-xs truncate mt-0.5">{tool.endpointUrl}</p>
-              </div>
-              <span className={`shrink-0 text-xs px-2 py-0.5 rounded-full font-medium ${tool.isActive
-                ? "bg-emerald-500/10 text-emerald-400"
-                : "bg-white/5 text-white/25"
-                }`}>
-                {tool.isActive ? "Active" : "Inactive"}
-              </span>
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  onClick={() => openEdit(tool)}
-                  className="p-1.5 text-white/20 hover:text-white/60
-                             hover:bg-white/5 rounded-lg transition-colors"
-                  aria-label={`Edit ${tool.name}`}
+        <div className="space-y-6">
+          {httpTools.length > 0 && (
+            <section className="space-y-2">
+              <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-white/35">HTTP endpoints</h3>
+              {httpTools.map((tool) => (
+                <div
+                  key={tool.id}
+                  className="flex items-center gap-3 rounded-lg border border-surface-border bg-surface-raised px-4 py-3"
                 >
-                  <i className="ti ti-edit text-sm" aria-hidden="true" />
-                </button>
-                <button
-                  onClick={() => {
-                    if (window.confirm(`Delete tool "${tool.name}"?`))
-                      deleteTool.mutate(tool.id);
-                  }}
-                  className="p-1.5 text-white/20 hover:text-red-400
-                             hover:bg-red-500/10 rounded-lg transition-colors"
-                  aria-label={`Delete ${tool.name}`}
-                >
-                  <i className="ti ti-trash text-sm" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          ))}
+                  <span className="shrink-0 rounded bg-white/5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-white/35">
+                    {tool.httpMethod}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono text-sm text-white/75">{tool.name}</p>
+                    <p className="mt-0.5 truncate text-xs text-white/30">{tool.endpointUrl}</p>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                    tool.isActive ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-white/25"
+                  }`}>
+                    {tool.isActive ? "Active" : "Inactive"}
+                  </span>
+                  {canManageTools && (
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(tool)}
+                        className="rounded-lg p-1.5 text-white/25 transition-colors hover:bg-white/5 hover:text-white/70"
+                        aria-label={`Edit ${tool.name}`}
+                      >
+                        <i className="ti ti-edit text-sm" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm(`Delete tool "${tool.name}"?`))
+                            deleteTool.mutate(tool.id);
+                        }}
+                        className="rounded-lg p-1.5 text-white/25 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                        aria-label={`Delete ${tool.name}`}
+                      >
+                        <i className="ti ti-trash text-sm" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </section>
+          )}
+
+          {assignedPlatformTools.length > 0 && (
+            <section className="space-y-2">
+              <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-white/35">Platform tools</h3>
+              {assignedPlatformTools.map(renderMcpTool)}
+            </section>
+          )}
+          {assignedImportedTools.length > 0 && (
+            <section className="space-y-2">
+              <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-white/35">Imported MCP tools</h3>
+              {assignedImportedTools.map(renderMcpTool)}
+            </section>
+          )}
         </div>
+      )}
+
+      {formOpen && (
+        <ToolFormModal editing={editing} onClose={closeForm}>
+          <ToolForm agentId={agent.id} editing={editing} onDone={closeForm} />
+        </ToolFormModal>
+      )}
+
+      {mcpPickerOpen && !mcpServersError && (
+        <McpToolPickerModal
+          agentId={agent.id}
+          agentName={agent.name}
+          servers={mcpServers}
+          assignedTools={assignedMcpTools}
+          onClose={() => setMcpPickerOpen(false)}
+        />
       )}
     </div>
   );

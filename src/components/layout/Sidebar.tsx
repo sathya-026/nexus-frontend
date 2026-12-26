@@ -5,6 +5,7 @@ import { useRole } from "../../hooks/useRole";
 
 const NAV = [
   { to: "/agents", label: "Agents", icon: "ti-cpu" },
+  { to: "/mcp", label: "MCP", icon: "ti-plug" },
   // { to: "/analytics", label: "Analytics", icon: "ti-chart-bar" },
 ];
 

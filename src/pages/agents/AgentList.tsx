@@ -1,9 +1,10 @@
 // src/pages/agents/AgentList.tsx
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAgents, useDeleteAgent } from "../../hooks/useAgents";
 import type { Agent } from "../../types";
 import { ConfirmDeleteModal } from "../../components/ConfirmDeleteModal";
 import { useState } from "react";
+import { AgentCreate } from "./AgentCreate";
 
 // Simple relative time without a dependency
 function timeAgo(iso: string): string {
@@ -133,6 +134,7 @@ function EmptyState() {
 
 
 export function AgentList() {
+  const location = useLocation();
   const { data: agents = [], isLoading } = useAgents();
   const deleteMutation = useDeleteAgent();
   const [pendingDelete, setPendingDelete] = useState<Agent | null>(null);
@@ -168,6 +170,8 @@ export function AgentList() {
           onClose={() => setPendingDelete(null)}
         />
       )}
+
+      {location.pathname === "/agents/new" && <AgentCreate />}
     </div>
   );
 }

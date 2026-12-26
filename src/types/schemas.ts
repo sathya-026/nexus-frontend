@@ -45,7 +45,7 @@ export const agentSchemas = {
     accessType: z.enum(AgentAccessEnum),
     position: z.enum(["bottom-right", "bottom-left"]),
     allowedDomains: z.string().optional(),
-    llmProvider: z.enum(["openai", "anthropic", "google"]),
+    llmProvider: z.enum(["openai", "anthropic", "gemini"]),
     llmModel: z.string().min(1, "Select a model"),
   }),
 };
