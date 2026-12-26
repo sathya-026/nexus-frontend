@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChatPanel } from "./ChatPanel";
 import { EmailGate } from "./EmailGate";
 import { SessionExpiredOverlay } from "./SessionExpiredOverlay";
@@ -7,7 +7,17 @@ import type { NexusWidgetProps } from "./types";
 import { useChat } from "./hooks/useChat";
 import { useWidgetIdentity } from "./hooks/useWidgetIdentity";
 import { useWidgetTheme } from "./hooks/useWidgetTheme";
-import './widget.css';
+
+function useIsMobile(): boolean {
+  const [isMobile, setIsMobile] = useState<boolean>(() => window.matchMedia("(max-width: 640px)").matches);
+  useEffect(() => {
+    const query: MediaQueryList = window.matchMedia("(max-width: 640px)");
+    const update = (): void => setIsMobile(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return isMobile;
+}
 
 export function NexusWidget({
   agentId,
@@ -41,6 +51,8 @@ export function NexusWidget({
 
   const ref = useRef<HTMLDivElement>(null);
   const isRight = position !== "bottom-left";
+  const isMobile: boolean = useIsMobile();
+  const isFullScreen: boolean = isFullView || (isOpen && isMobile);
 
   const handleClose = () => {
     cancel();
@@ -75,7 +87,7 @@ export function NexusWidget({
       {/* ── Chat Panel ── */}
       <div
         style={
-          isFullView
+          isFullScreen
             ? {
               position: "absolute",
               inset: 0,
@@ -88,7 +100,7 @@ export function NexusWidget({
                 position: "absolute",
                 top: 10,
                 bottom: 10,
-                width: 380,
+                width: 400,
                 opacity: 1,
                 [isRight ? "right" : "left"]: 10,
                 pointerEvents: "auto",
@@ -117,9 +129,9 @@ export function NexusWidget({
           overflow: "hidden",
           fontFamily: "system-ui, -apple-system, sans-serif",
           background: "var(--nx-bg)",
-          border: isFullView ? "none" : "1px solid var(--nx-border)",
-          borderRadius: isFullView ? 0 : 16,
-          boxShadow: isFullView ? "none" : "0 25px 50px -12px rgba(0,0,0,0.25)",
+          border: isFullScreen ? "none" : "1px solid var(--nx-border)",
+          borderRadius: isFullScreen ? 0 : 20,
+          boxShadow: isFullScreen ? "none" : "0 25px 50px -12px rgba(0,0,0,0.25)",
         }}>
           {identity.showGate && baseUrl && (
             <EmailGate
