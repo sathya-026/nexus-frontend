@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
-    "@nameless26/widget": "^0.1.4",
+    "@nameless26/widget": "^0.1.72",
     "@tailwindcss/vite": "^4.3.0",
     "@tanstack/react-query": "^5.100.11",
     "axios": "^1.16.1",

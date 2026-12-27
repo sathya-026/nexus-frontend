@@ -1,6 +1,6 @@
 import { useOutletContext } from "react-router-dom";
 import type { Agent } from "../../../types";
-import { NexusWidget } from "../../../../packages/widget/src/Widget";
+import { NexusWidget } from "@nameless26/widget";
 
 type Ctx = { agent: Agent };
 
