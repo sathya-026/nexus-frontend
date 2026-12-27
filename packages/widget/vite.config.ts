@@ -13,7 +13,7 @@ export default defineConfig({
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),
       formats: ['es', 'cjs'],
-      fileName: (fmt) => `index.${fmt === 'es' ? 'es' : 'cjs'}.js`,
+      fileName: (fmt) => (fmt === 'es' ? 'index.es.js' : 'index.cjs'),
     },
     rollupOptions: {
       external: ['react', 'react-dom', 'react/jsx-runtime'],
