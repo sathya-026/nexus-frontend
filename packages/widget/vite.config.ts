@@ -16,7 +16,7 @@ export default defineConfig({
       fileName: (fmt) => (fmt === 'es' ? 'index.es.js' : 'index.cjs'),
     },
     rollupOptions: {
-      external: ['react', 'react-dom', 'react/jsx-runtime'],
+      external: [/^react(\/|$)/, /^react-dom(\/|$)/, 'react-markdown', 'remark-gfm'],
       output: {
         globals: {
           react: 'React',

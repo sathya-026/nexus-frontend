@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { MarkdownMessage } from "./MarkdownMessage";
 import type { ChatMessage, ChatPanelProps } from "./types";
-import "./chat.css";
+import styles from "./chat.css?inline";
 
 const ICONS = {
   newChat: "M12 5v14M5 12h14",
@@ -124,6 +124,7 @@ export function ChatPanel({
   return (
     <div className="nxc" role="dialog" aria-label={`${agentName} chat`}
       style={{ "--nxc-primary": primaryColor } as CSSProperties}>
+      <style>{styles}</style>
       <header className="nxc-header">
         <div className="nxc-avatar">{initial}</div>
         <div className="nxc-heading">

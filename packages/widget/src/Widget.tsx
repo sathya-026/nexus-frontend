@@ -9,7 +9,9 @@ import { useWidgetIdentity } from "./hooks/useWidgetIdentity";
 import { useWidgetTheme } from "./hooks/useWidgetTheme";
 
 function useIsMobile(): boolean {
-  const [isMobile, setIsMobile] = useState<boolean>(() => window.matchMedia("(max-width: 640px)").matches);
+  const [isMobile, setIsMobile] = useState<boolean>(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 640px)").matches,
+  );
   useEffect(() => {
     const query: MediaQueryList = window.matchMedia("(max-width: 640px)");
     const update = (): void => setIsMobile(query.matches);
