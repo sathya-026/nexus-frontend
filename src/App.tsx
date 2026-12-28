@@ -17,14 +17,41 @@ import { Analytics } from "./pages/analytics/Analytics";
 import Team from "./pages/team/Team";
 import { Mcp } from "./pages/Mcp";
 
-const queryClient = new QueryClient({
+const getStatusCode = (error: unknown): number | undefined => {
+  const err = error as any;
+  return err?.response?.status ?? err?.status;
+};
+
+export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 30_000,
-      retry: 1,
+      staleTime: 60 * 1000, // Prevents duplicate refetches across components for 1 min
+      refetchOnWindowFocus: false, // Stops 6-7 requests firing every time you switch tabs
+      retry: (failureCount, error) => {
+        const status = getStatusCode(error);
+        if (status === 401 || status === 403) return false;
+        // On Render 429 (hibernate-rate-limited), retry once after a pause instead of flooding
+        if (status === 429) return failureCount < 1;
+        return failureCount < 2;
+      },
+      retryDelay: (attemptIndex, error) => {
+        const status = getStatusCode(error);
+        // Give Render's Free-tier container 15s to finish booting before retrying
+        if (status === 429) return 15_000;
+        return Math.min(1000 * 2 ** attemptIndex, 10_000);
+      },
+    },
+    mutations: {
+      retry: (failureCount, error) => {
+        const status = getStatusCode(error);
+        if (status === 429) return failureCount < 1;
+        return false;
+      },
+      retryDelay: 15_000,
     },
   },
 });
+
 
 export default function App() {
   return (
