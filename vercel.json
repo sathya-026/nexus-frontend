@@ -5,5 +5,5 @@
       "destination": "/index.html"
     }
   ],
-   "ignoreCommand": "git diff --name-only HEAD~1 HEAD | grep -qvE '^(packages/widget/|\\.github/)'"
+   "ignoreCommand": "git diff --name-only HEAD~1 HEAD | grep -qvE '^(packages/widget/|\\.github/)' && exit 1 || exit 0"
 }
