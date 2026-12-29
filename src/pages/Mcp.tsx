@@ -938,9 +938,11 @@ function ServerCard({
               return (
                 <div key={tool.id} className="flex items-center justify-between gap-3 text-xs">
                   <span className="font-mono text-fg-secondary">{tool.name}</span>
-                  {/* <span className={isAssigned ? "text-success-fg/70" : "text-fg-subtle"}>
-                    {isAssigned ? "Assigned to agent" : "Not assigned"}
-                  </span> */}
+                  {agentId && (
+                    <span className={isAssigned ? "text-success-fg/70" : "text-fg-subtle"}>
+                      {isAssigned ? "Assigned to agent" : "Not assigned"}
+                    </span>
+                  )}
                 </div>
               );
             })}
