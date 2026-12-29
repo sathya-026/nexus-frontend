@@ -160,8 +160,8 @@ export default function Team() {
 
       {/* Table */}
       <div className="rounded-xl border border-tint/[0.08] overflow-hidden">
-        <table className="w-full text-sm">
-          <thead>
+        <table className="block w-full text-sm md:table">
+          <thead className="hidden md:table-header-group">
             <tr className="bg-tint/[0.03] border-b border-tint/[0.06]">
               <th className="px-6 py-3.5 text-left text-xs font-medium text-fg-muted uppercase tracking-wide">
                 Email
@@ -175,11 +175,11 @@ export default function Team() {
               {canManageTeam && <th className="px-6 py-3.5" />}
             </tr>
           </thead>
-          <tbody className="divide-y divide-tint/[0.05]">
+          <tbody className="block divide-y divide-tint/[0.05] md:table-row-group">
             {members.map((m) => (
-              <tr key={m.id} className="hover:bg-tint/[0.02] transition-colors">
+              <tr key={m.id} className="flex flex-col gap-2 p-4 transition-colors hover:bg-tint/[0.02] md:table-row md:p-0">
 
-                <td className="px-6 py-4 text-fg-secondary">
+                <td className="break-all text-fg-secondary md:px-6 md:py-4">
                   {m.email}
                   {m.id === user?.id && (
                     <span className="ml-2.5 text-[11px] font-medium text-fg-muted bg-tint/5 border border-tint/10 px-1.5 py-0.5 rounded">
@@ -188,21 +188,22 @@ export default function Team() {
                   )}
                 </td>
 
-                <td className="px-6 py-4">
+                <td className="md:px-6 md:py-4">
                   <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${ROLE_BADGE[m.role]}`}>
                     {ROLE_LABEL[m.role]}
                   </span>
                 </td>
 
-                <td className="px-6 py-4 text-xs text-fg-muted">
+                <td className="text-xs text-fg-muted md:px-6 md:py-4">
+                  <span className="md:hidden">Joined </span>
                   {new Date(m.createdAt).toLocaleDateString("en-US", {
                     month: "short", day: "numeric", year: "numeric",
                   })}
                 </td>
 
                 {canManageTeam && (
-                  <td className="px-6 py-4">
-                    <div className="flex items-center justify-end gap-2">
+                  <td className="md:px-6 md:py-4">
+                    <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:justify-end">
                       {m.role === "member" && (
                         <Button variant="secondary" size="sm" onClick={() => openEditAccess(m)}>
                           Access

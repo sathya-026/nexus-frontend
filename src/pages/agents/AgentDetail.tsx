@@ -54,6 +54,7 @@ export function AgentDetail() {
             <Button variant="unstyled" size="none"
               type="button"
               onClick={() => setSettingsOpen(true)}
+              aria-label="Settings"
               className="flex shrink-0 items-center gap-2 rounded-lg border border-tint/10 px-3 py-2 text-sm text-fg-secondary transition-colors hover:border-tint/20 hover:bg-tint/5 hover:text-fg"
             >
               <i className="ti ti-settings" aria-hidden="true" />

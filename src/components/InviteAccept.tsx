@@ -41,7 +41,7 @@ const btnGhost =
 
 function InviteCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-app px-4">
+    <div className="min-h-dvh w-full flex items-center justify-center bg-app px-4">
       <div className="w-full max-w-md bg-surface-raised border border-tint/10 rounded-2xl shadow-2xl p-8">
         {children}
       </div>

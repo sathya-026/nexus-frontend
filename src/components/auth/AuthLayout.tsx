@@ -14,7 +14,7 @@ const FEATURES = [
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex font-sans bg-surface text-fg">
+    <div className="min-h-dvh flex font-sans bg-surface text-fg">
 
       {/* ── Left: brand panel ─────────────────────────────────────── */}
       <div className="hidden lg:flex lg:w-[45%] flex-col justify-between

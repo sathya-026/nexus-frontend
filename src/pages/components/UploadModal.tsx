@@ -37,7 +37,7 @@ export function UploadModal({ files, onConfirm, onCancel }: Props) {
       onClick={(e) => e.target === e.currentTarget && onCancel()}
     >
       {/* Panel */}
-      <div className="w-full max-w-lg bg-surface rounded-2xl border border-surface-border shadow-2xl flex flex-col max-h-[90vh]">
+      <div className="w-full max-w-lg bg-surface rounded-2xl border border-surface-border shadow-2xl flex flex-col max-h-[90dvh]">
         
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-surface-border shrink-0">

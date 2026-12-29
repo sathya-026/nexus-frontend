@@ -153,7 +153,7 @@ export function Settings({
         role="dialog"
         aria-modal="true"
         aria-labelledby="agent-settings-title"
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
+        className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
       >
         <header className="flex items-center justify-between border-b border-tint/[0.07] px-6 py-4">
           <div>
@@ -239,7 +239,7 @@ export function Settings({
         {/* ── Model ──────────────────────────────────────────────── */}
         <section>
           <SectionHeading>Language model</SectionHeading>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {/* Provider */}
             <div>
               <Label>Provider</Label>
@@ -287,7 +287,7 @@ export function Settings({
               <input {...register("welcomeMessage")} className={ic(!!errors.welcomeMessage)} />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-xs text-fg-muted mb-1.5 uppercase tracking-wider font-medium">
                   Accent colour

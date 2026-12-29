@@ -82,7 +82,7 @@ function ToolFormModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="http-tool-modal-title"
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
       >
         <header className="flex items-center justify-between border-b border-tint/[0.07] px-6 py-4">
           <div>

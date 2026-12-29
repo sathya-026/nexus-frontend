@@ -43,7 +43,7 @@ export function Modal({ title, onClose, children, footer, locked = false, classN
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          "flex max-h-[90vh] w-full max-w-md flex-col rounded-2xl border border-surface-border bg-surface shadow-(--ui-shadow) outline-none",
+          "flex max-h-[90dvh] w-full max-w-md flex-col rounded-2xl border border-surface-border bg-surface shadow-(--ui-shadow) outline-none",
           className,
         )}
       >

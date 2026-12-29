@@ -145,12 +145,12 @@ export function Analytics() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Agent picker */}
           <select
             value={resolvedAgentId}
             onChange={(e) => setAgentId(e.target.value)}
-            className="bg-surface-raised border border-surface-border text-fg-secondary
+            className="min-w-0 max-w-full bg-surface-raised border border-surface-border text-fg-secondary
                        text-sm rounded-lg px-3 py-2 focus:outline-none
                        focus:border-amber-400/40 transition-colors cursor-pointer"
           >

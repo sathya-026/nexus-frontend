@@ -11,7 +11,13 @@ const NAV = [
   // { to: "/analytics", label: "Analytics", icon: "ti-chart-bar" },
 ];
 
-export function Sidebar() {
+export interface SidebarProps {
+  /** Drawer state below the lg breakpoint; the sidebar is always shown from lg up */
+  open: boolean;
+  onClose: () => void;
+}
+
+export function Sidebar({ open, onClose }: SidebarProps) {
   const { user, logout } = useAuth();
   const { canManageTeam } = useRole();
 
@@ -24,8 +30,14 @@ export function Sidebar() {
     }`;
 
   return (
-    <aside className="w-[220px] shrink-0 flex flex-col bg-surface
-                      border-r border-surface-border h-screen sticky top-0">
+    <aside
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("a")) onClose();
+      }}
+      className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-64 max-w-[80vw] shrink-0 flex-col border-r border-surface-border bg-surface
+                  transition-[translate,visibility] duration-200 motion-reduce:transition-none
+                  lg:static lg:visible lg:w-[220px] lg:translate-x-0 ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`}
+    >
       {/* Logo */}
       <div className="px-5 h-14 flex items-center border-b border-surface-border shrink-0">
         <span className="font-display text-lg font-light tracking-wide text-fg">

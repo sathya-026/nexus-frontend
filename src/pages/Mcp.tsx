@@ -262,7 +262,7 @@ function ConnectionForm({
         role="dialog"
         aria-modal="true"
         aria-labelledby="mcp-connection-title"
-        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl shadow-black/50 light:shadow-black/10"
+        className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl shadow-black/50 light:shadow-black/10"
       >
         <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-tint/[0.07] bg-surface-raised/95 px-6 py-5 backdrop-blur">
           <div className="flex min-w-0 items-start gap-3">
@@ -598,7 +598,7 @@ function McpToolSelectionModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="mcp-tool-selection-title"
-        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
+        className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
       >
         <header className="flex items-start justify-between gap-4 border-b border-tint/[0.07] px-6 py-5">
           <div className="flex items-start gap-3">
