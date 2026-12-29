@@ -32,8 +32,8 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 const ROLE_BADGE: Record<string, string> = {
-  owner: "border-purple-500/40 bg-purple-500/10 text-purple-300",
-  admin: "border-blue-500/40   bg-blue-500/10   text-blue-300",
+  owner: "border-purple-500/40 bg-purple-500/10 text-purple-300 light:text-purple-700",
+  admin: "border-blue-500/40   bg-blue-500/10   text-blue-300 light:text-blue-700",
   member: "border-tint/15      bg-tint/5       text-fg-muted",
 };
 

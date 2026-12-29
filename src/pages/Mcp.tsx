@@ -75,7 +75,7 @@ function HeaderRows({
           type="button"
           disabled={disabled}
           onClick={() => onChange([...headers, { key: "", value: "" }])}
-          className="text-xs text-amber-400/80 hover:text-amber-300"
+          className="text-xs text-accent-fg hover:underline"
         >
           + Add header
         </Button>
@@ -262,11 +262,11 @@ function ConnectionForm({
         role="dialog"
         aria-modal="true"
         aria-labelledby="mcp-connection-title"
-        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl shadow-black/50"
+        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl shadow-black/50 light:shadow-black/10"
       >
         <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-tint/[0.07] bg-surface-raised/95 px-6 py-5 backdrop-blur">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-accent-fg">
               <i className={`ti ${editing ? "ti-settings" : "ti-plug-connected"} text-lg`} aria-hidden="true" />
             </div>
             <div>
@@ -379,7 +379,7 @@ function ConnectionForm({
                 <Button variant="unstyled" size="none"
                   type="submit"
                   disabled={busy || !draft.name.trim() || !draft.endpointUrl.trim()}
-                  className={`${buttonClass} flex items-center justify-center gap-2 bg-amber-400 text-surface hover:bg-amber-300`}
+                  className={`${buttonClass} flex items-center justify-center gap-2 bg-amber-400 text-on-accent hover:bg-amber-300`}
                 >
                   {test.isPending ? (
                     <>
@@ -456,7 +456,7 @@ function ConnectionForm({
                 type="button"
                 disabled={busy || !draft.name.trim() || !draft.endpointUrl.trim()}
                 onClick={() => void save()}
-                className={`${buttonClass} bg-gradient-to-r from-amber-400 to-orange-400 text-surface hover:shadow-lg hover:shadow-amber-400/20`}
+                className={`${buttonClass} bg-gradient-to-r from-amber-400 to-orange-400 text-on-accent hover:shadow-lg hover:shadow-amber-400/20`}
               >
                 {create.isPending
                   ? "Saving connection…"
@@ -485,7 +485,7 @@ function ConnectionForm({
                 type="button"
                 disabled={busy || !draft.name.trim() || !draft.endpointUrl.trim()}
                 onClick={() => void save()}
-                className={`${buttonClass} bg-gradient-to-r from-amber-400 to-orange-400 text-surface hover:shadow-lg hover:shadow-amber-400/20`}
+                className={`${buttonClass} bg-gradient-to-r from-amber-400 to-orange-400 text-on-accent hover:shadow-lg hover:shadow-amber-400/20`}
               >
                 {update.isPending ? "Saving…" : "Save changes"}
               </Button>
@@ -602,7 +602,7 @@ function McpToolSelectionModal({
       >
         <header className="flex items-start justify-between gap-4 border-b border-tint/[0.07] px-6 py-5">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-accent-fg">
               <i className="ti ti-tool text-lg" aria-hidden="true" />
             </span>
             <div>
@@ -657,7 +657,7 @@ function McpToolSelectionModal({
               <Button variant="unstyled" size="none"
                 type="button"
                 onClick={() => void refetch()}
-                className="mt-3 text-xs text-amber-300 hover:text-amber-200"
+                className="mt-3 text-xs text-accent-fg hover:underline"
               >
                 Try again
               </Button>
@@ -684,8 +684,8 @@ function McpToolSelectionModal({
                   <div className="mb-2 flex items-center gap-2">
                     <h3 className="text-xs font-medium text-fg-secondary">{group.serverName}</h3>
                     <span className={`rounded-full px-2 py-0.5 text-[10px] ${group.source === "platform"
-                        ? "bg-violet-400/10 text-violet-200/75"
-                        : "bg-sky-400/10 text-sky-200/75"
+                        ? "bg-violet-400/10 text-violet-200/75 light:text-violet-700"
+                        : "bg-sky-400/10 text-sky-200/75 light:text-sky-700"
                       }`}>
                       {group.source === "platform" ? "Platform" : "Imported MCP"}
                     </span>
@@ -716,7 +716,7 @@ function McpToolSelectionModal({
                             <span className="flex flex-wrap items-center gap-2">
                               <span className="text-sm font-mono text-fg-secondary">{tool.name}</span>
                               {alreadyAssigned && (
-                                <span className="text-[10px] text-emerald-300/70">Already assigned</span>
+                                <span className="text-[10px] text-success-fg">Already assigned</span>
                               )}
                             </span>
                             <span className="mt-1 block text-xs leading-relaxed text-fg-muted">
@@ -772,7 +772,7 @@ function McpToolSelectionModal({
               type="button"
               disabled={busy || selectedTools.length === 0}
               onClick={() => void importSelected()}
-              className={`${buttonClass} flex items-center gap-2 bg-amber-400 text-surface hover:bg-amber-300`}
+              className={`${buttonClass} flex items-center gap-2 bg-amber-400 text-on-accent hover:bg-amber-300`}
             >
               {busy ? "Importing…" : `Import ${selectedTools.length || ""} selected`}
             </Button>
@@ -811,7 +811,7 @@ function SyncConfirm({
           <Button variant="unstyled" size="none" type="button" disabled={busy} onClick={onCancel} className={`${buttonClass} text-fg-secondary hover:bg-tint/5`}>
             Cancel
           </Button>
-          <Button variant="unstyled" size="none" type="button" disabled={busy} onClick={onConfirm} className={`${buttonClass} bg-amber-500 text-surface hover:bg-amber-400`}>
+          <Button variant="unstyled" size="none" type="button" disabled={busy} onClick={onConfirm} className={`${buttonClass} bg-amber-500 text-on-accent hover:bg-amber-400`}>
             {busy ? "Applying…" : "Confirm sync"}
           </Button>
         </div>
@@ -985,7 +985,7 @@ function ServerCard({
             type="button"
             disabled={previewMutation.isPending}
             onClick={() => void loadSyncPreview()}
-            className={`${buttonClass} border border-amber-500/20 text-amber-300/80 hover:bg-amber-500/5`}
+            className={`${buttonClass} border border-amber-500/20 text-accent-fg hover:bg-amber-500/5`}
           >
             {previewMutation.isPending ? "Checking…" : "Preview sync"}
           </Button>
@@ -998,7 +998,7 @@ function ServerCard({
       {server.serverType === "external" && syncPreview && (
         <div className="mt-4 border-t border-amber-500/15 pt-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs uppercase tracking-wide text-amber-200/75">Sync preview</h4>
+            <h4 className="text-xs uppercase tracking-wide text-accent-fg">Sync preview</h4>
             <Button variant="unstyled" size="none" type="button" onClick={() => setSyncPreview(null)} className="text-xs text-fg-muted hover:text-fg-secondary">Close preview</Button>
           </div>
           {!syncPreview.hasChanges && <p className="text-xs text-fg-muted">No server changes detected.</p>}
@@ -1013,7 +1013,7 @@ function ServerCard({
                   className="mt-0.5"
                 />
                 <span className="min-w-0">
-                  <span className={`font-mono ${tool.status === "new" ? "text-sky-300" : tool.status === "updated" ? "text-amber-300" : "text-fg-secondary"}`}>
+                  <span className={`font-mono ${tool.status === "new" ? "text-sky-300 light:text-sky-700" : tool.status === "updated" ? "text-accent-fg" : "text-fg-secondary"}`}>
                     {tool.name}
                   </span>
                   <span className="ml-2 text-fg-muted">
@@ -1027,7 +1027,7 @@ function ServerCard({
           </div>
           {syncPreview.removed.length > 0 && (
             <div className="rounded-lg border border-red-500/15 bg-red-500/[0.03] p-3">
-              <p className="text-xs text-red-300/80 mb-2">Removed from server</p>
+              <p className="text-xs text-danger-fg mb-2">Removed from server</p>
               <ul className="space-y-1">
                 {syncPreview.removed.map((tool) => (
                   <li key={tool.name} className="text-xs text-fg-muted">
@@ -1041,7 +1041,7 @@ function ServerCard({
           <Button variant="unstyled" size="none"
             type="button"
             onClick={() => setConfirmSync(true)}
-            className={`${buttonClass} bg-amber-500 hover:bg-amber-400 text-surface`}
+            className={`${buttonClass} bg-amber-500 hover:bg-amber-400 text-on-accent`}
           >
             Apply selected set…
           </Button>
@@ -1115,7 +1115,7 @@ export function Mcp() {
       </div>
 
       {!canManageTools && (
-        <p className="mb-6 rounded-lg border border-amber-500/15 bg-amber-500/[0.04] p-3 text-sm text-amber-200/70">
+        <p className="mb-6 rounded-lg border border-amber-500/15 bg-amber-500/[0.04] p-3 text-sm text-accent-fg">
           You can view MCP connections, but only organization admins and owners can test, import, edit, or delete them.
         </p>
       )}
@@ -1149,7 +1149,7 @@ export function Mcp() {
               type="button"
               disabled={!agentId || isLoading || agentToolsLoading || !!agentsError || !!error}
               onClick={() => setToolSelectionOpen(true)}
-              className={`${buttonClass} flex shrink-0 items-center justify-center gap-2 bg-amber-400 text-surface hover:bg-amber-300`}
+              className={`${buttonClass} flex shrink-0 items-center justify-center gap-2 bg-amber-400 text-on-accent hover:bg-amber-300`}
             >
               <i className="ti ti-list-check" aria-hidden="true" />
               Choose tools{agentId ? ` · ${assignedMcpToolCount} assigned` : ""}
@@ -1204,7 +1204,7 @@ export function Mcp() {
             <p className="text-fg-subtle text-xs mt-3">No platform tools are configured for this organization yet.</p>
           )}
           {canManageTools && !creating && (
-            <Button variant="unstyled" size="none" type="button" onClick={() => setCreating(true)} className={`${buttonClass} mt-5 bg-amber-500 text-surface hover:bg-amber-400`}>
+            <Button variant="unstyled" size="none" type="button" onClick={() => setCreating(true)} className={`${buttonClass} mt-5 bg-amber-500 text-on-accent hover:bg-amber-400`}>
               Set up an MCP connection
             </Button>
           )}

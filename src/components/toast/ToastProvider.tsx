@@ -70,32 +70,16 @@ const ICONS: Record<ToastVariant, React.ReactNode> = {
 
 /* ─── Design tokens per variant ──────────────────────────────────────────── */
 
-const TOKENS: Record<ToastVariant, { bg: string; border: string; icon: string; bar: string }> = {
-  success: {
-    bg: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1), var(--toast-base))',
-    border: 'rgba(16, 185, 129, 0.28)',
-    icon: '#10b981',
-    bar: '#10b981',
-  },
-  error: {
-    bg: 'linear-gradient(135deg, rgba(244, 63, 94, 0.1), var(--toast-base))',
-    border: 'rgba(244, 63, 94, 0.28)',
-    icon: '#f43f5e',
-    bar: '#f43f5e',
-  },
-  warning: {
-    bg: 'linear-gradient(135deg, rgba(245, 158, 11, 0.1), var(--toast-base))',
-    border: 'rgba(245, 158, 11, 0.28)',
-    icon: '#f59e0b',
-    bar: '#f59e0b',
-  },
-  info: {
-    bg: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), var(--toast-base))',
-    border: 'rgba(59, 130, 246, 0.28)',
-    icon: '#3b82f6',
-    bar: '#3b82f6',
-  },
-};
+// Colours live in src/theme/tokens.css so each theme gets its own shade
+function variantTokens(variant: ToastVariant): { bg: string; border: string; icon: string; bar: string } {
+  const color = `var(--ui-toast-${variant})`;
+  return {
+    bg: `linear-gradient(135deg, color-mix(in srgb, ${color} 10%, transparent), var(--toast-base))`,
+    border: `color-mix(in srgb, ${color} 30%, transparent)`,
+    icon: color,
+    bar: color,
+  };
+}
 
 /* ─── Single toast item ──────────────────────────────────────────────────── */
 
@@ -106,7 +90,7 @@ interface ToastItemProps {
 
 function ToastItemComponent({ toast, onRemove }: ToastItemProps) {
   const [exiting, setExiting] = useState(false);
-  const tokens = TOKENS[toast.variant];
+  const tokens = variantTokens(toast.variant);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /**

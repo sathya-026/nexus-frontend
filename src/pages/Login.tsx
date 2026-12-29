@@ -121,7 +121,7 @@ export function Login() {
 
         <p className="text-center text-sm text-fg-muted">
           Don't have an account?{" "}
-          <Link to="/register" className="text-amber-400 hover:text-amber-300 transition-colors">
+          <Link to="/register" className="text-accent-fg hover:underline">
             Create one
           </Link>
         </p>

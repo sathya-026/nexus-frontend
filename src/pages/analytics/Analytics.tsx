@@ -167,7 +167,7 @@ export function Analytics() {
                 key={r.value}
                 onClick={() => setDays(r.value)}
                 className={`px-3 py-2 text-xs transition-colors ${days === r.value
-                    ? "bg-amber-500/15 text-amber-400"
+                    ? "bg-amber-500/15 text-accent-fg"
                     : "text-fg-muted hover:text-fg-secondary"
                   }`}
               >

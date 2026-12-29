@@ -177,7 +177,7 @@ export function DocumentActionsModal({ doc, onClose, onDelete, onUpdateDescripti
                 onClick={handleSave}
                 disabled={busy || !isDirty || !description.trim()}
                 className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400
-                           disabled:opacity-40 disabled:cursor-not-allowed text-surface
+                           disabled:opacity-40 disabled:cursor-not-allowed text-on-accent
                            text-sm font-medium rounded-lg transition-colors"
               >
                 <i className={`ti ${busy ? "ti-loader-2 animate-spin" : "ti-check"} text-sm`} />

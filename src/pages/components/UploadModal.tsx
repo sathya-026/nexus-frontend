@@ -100,7 +100,7 @@ export function UploadModal({ files, onConfirm, onCancel }: Props) {
             onClick={() => onConfirm(items)}
             disabled={!allFilled}
             className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400
-                       disabled:opacity-40 disabled:cursor-not-allowed text-surface text-sm
+                       disabled:opacity-40 disabled:cursor-not-allowed text-on-accent text-sm
                        font-medium rounded-lg transition-colors"
           >
             <i className="ti ti-upload text-sm" />

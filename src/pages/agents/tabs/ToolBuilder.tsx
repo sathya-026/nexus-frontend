@@ -247,7 +247,7 @@ function ToolForm({
             <Button variant="unstyled" size="none"
               type="button"
               onClick={() => append({ key: "", value: "" })}
-              className="text-xs text-accent-fg hover:text-accent-fg transition-colors"
+              className="text-xs text-accent-fg hover:underline"
             >
               + Add header
             </Button>
@@ -324,7 +324,7 @@ function ToolForm({
           type="submit"
           disabled={isSubmitting}
           className="px-4 py-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50
-                     text-surface text-sm font-medium rounded-lg transition-colors"
+                     text-on-accent text-sm font-medium rounded-lg transition-colors"
         >
           {isSubmitting ? "Saving…" : editing ? "Save changes" : "Create tool"}
         </Button>
@@ -418,7 +418,7 @@ export function ToolBuilder() {
               type="button"
               disabled={mcpServersLoading || !!mcpServersError}
               onClick={() => setMcpPickerOpen(true)}
-              className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-surface transition-colors hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <i className="ti ti-plug-connected text-sm" aria-hidden="true" />
               Add MCP tools

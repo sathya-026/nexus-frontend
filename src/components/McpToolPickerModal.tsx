@@ -239,7 +239,7 @@ export function McpToolPickerModal({
               <Button variant="unstyled" size="none"
                 type="button"
                 onClick={() => void refetch()}
-                className="mt-3 text-xs text-accent-fg hover:text-accent-fg"
+                className="mt-3 text-xs text-accent-fg hover:underline"
               >
                 Try again
               </Button>
@@ -362,7 +362,7 @@ export function McpToolPickerModal({
               type="button"
               disabled={busy || selectedTools.length === 0}
               onClick={() => void importSelected()}
-              className={`${buttonClass} flex items-center gap-2 bg-amber-400 text-surface hover:bg-amber-300`}
+              className={`${buttonClass} flex items-center gap-2 bg-amber-400 text-on-accent hover:bg-amber-300`}
             >
               {busy ? "Adding…" : `Add ${selectedTools.length || ""} selected`}
             </Button>

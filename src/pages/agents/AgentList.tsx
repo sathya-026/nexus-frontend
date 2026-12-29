@@ -91,7 +91,7 @@ function EmptyState() {
     <div className="flex flex-col items-center justify-center py-28 text-center">
       <div className="w-12 h-12 rounded-2xl bg-amber-500/8 border border-amber-500/15
                       flex items-center justify-center mb-4">
-        <i className="ti ti-cpu text-lg text-amber-400/60" aria-hidden="true" />
+        <i className="ti ti-cpu text-lg text-accent-fg" aria-hidden="true" />
       </div>
       <h3 className="text-fg-secondary text-sm font-medium mb-1.5">No agents yet</h3>
       <p className="text-fg-subtle text-xs max-w-[240px] leading-relaxed mb-6">

@@ -19,7 +19,7 @@ const ERROR_COPY: Record<'invalid' | 'expired' | 'used', { title: string; body: 
 };
 
 const ROLE_BADGE: Record<string, string> = {
-  admin:  'border-blue-500/40 bg-blue-500/10 text-blue-300',
+  admin:  'border-blue-500/40 bg-blue-500/10 text-blue-300 light:text-blue-700',
   member: 'border-tint/15 bg-tint/5 text-fg-muted',
 };
 
@@ -28,7 +28,7 @@ const inputCls =
   'placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-tint/20 focus:border-tint/20';
 
 const btnPrimary =
-  'w-full px-4 py-2.5 text-sm font-medium bg-tint text-surface rounded-lg ' +
+  'w-full px-4 py-2.5 text-sm font-medium bg-fg text-app rounded-lg ' +
   'hover:bg-tint/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 
 const btnGhost =

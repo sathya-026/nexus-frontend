@@ -7,10 +7,6 @@ export type ResolvedTheme = "light" | "dark";
 export const STORAGE_KEY = "nexus-theme";
 export const DEFAULT_PREFERENCE: ThemePreference = "dark";
 
-/** The toggle stays out of production until every page is migrated. */
-export const THEME_TOGGLE_ENABLED: boolean =
-  import.meta.env.DEV || import.meta.env.VITE_THEME_TOGGLE === "true";
-
 export interface ThemeContextValue {
   preference: ThemePreference;
   resolved: ResolvedTheme;

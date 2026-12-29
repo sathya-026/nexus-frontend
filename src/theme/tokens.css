@@ -25,6 +25,10 @@
   --ui-danger-soft: rgb(239 68 68 / 0.1);
   --ui-success-fg: #34d399;
   --ui-success-soft: rgb(16 185 129 / 0.1);
+  --ui-toast-success: #34d399;
+  --ui-toast-error: #f87171;
+  --ui-toast-warning: #fbbf24;
+  --ui-toast-info: #38bdf8;
   --ui-overlay: rgb(0 0 0 / 0.65);
   --ui-shadow: 0 8px 32px rgb(0 0 0 / 0.45);
 }
@@ -52,6 +56,10 @@
   --ui-danger-soft: rgb(220 38 38 / 0.08);
   --ui-success-fg: #047857;
   --ui-success-soft: rgb(5 150 105 / 0.1);
+  --ui-toast-success: #047857;
+  --ui-toast-error: #b91c1c;
+  --ui-toast-warning: #b45309;
+  --ui-toast-info: #0369a1;
   --ui-overlay: rgb(15 15 26 / 0.4);
   --ui-shadow: 0 8px 28px rgb(15 15 26 / 0.12);
 }

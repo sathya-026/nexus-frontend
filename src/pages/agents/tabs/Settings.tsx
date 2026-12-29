@@ -344,7 +344,7 @@ export function Settings({
             type="submit"
             disabled={isSubmitting || !isDirty}
             className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400
-                       disabled:opacity-40 text-surface text-sm font-medium
+                       disabled:opacity-40 text-on-accent text-sm font-medium
                        rounded-lg transition-colors disabled:cursor-not-allowed"
           >
             {isSubmitting ? "Saving…" : "Save changes"}

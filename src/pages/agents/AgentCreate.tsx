@@ -121,7 +121,7 @@ export function AgentCreate() {
       >
         <header className="flex items-start justify-between gap-4 border-b border-tint/[0.07] px-5 py-5 sm:px-7">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-accent-fg">
               <i className="ti ti-sparkles text-xl" aria-hidden="true" />
             </div>
             <div>
