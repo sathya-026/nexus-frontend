@@ -1,3 +1,4 @@
+import { Button } from "./ui/Button";
 import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { useToast } from "../hooks/useToast";
@@ -11,8 +12,8 @@ import type { McpServerView, ToolView } from "../api/mcp";
 const buttonClass =
   "px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
 const fieldClass =
-  "w-full bg-[#0c0c18] border border-surface-border rounded-lg px-3 py-2 text-sm text-white " +
-  "placeholder-white/20 focus:outline-none focus:border-amber-400/40 focus:ring-1 focus:ring-amber-400/20";
+  "w-full bg-app border border-surface-border rounded-lg px-3 py-2 text-sm text-fg " +
+  "placeholder-fg-subtle focus:outline-none focus:border-amber-400/40 focus:ring-1 focus:ring-amber-400/20";
 
 function getErrorMessage(error: unknown) {
   if (isAxiosError(error)) {
@@ -128,7 +129,7 @@ export function McpToolPickerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) onClose();
@@ -138,30 +139,30 @@ export function McpToolPickerModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="agent-mcp-picker-title"
-        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11111d] shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
       >
-        <header className="flex items-start justify-between gap-4 border-b border-white/[0.07] px-6 py-5">
+        <header className="flex items-start justify-between gap-4 border-b border-tint/[0.07] px-6 py-5">
           <div>
-            <h2 id="agent-mcp-picker-title" className="text-lg font-medium text-white">
+            <h2 id="agent-mcp-picker-title" className="text-lg font-medium text-fg">
               Add MCP tools to {agentName}
             </h2>
-            <p className="mt-1 text-xs text-white/40">
+            <p className="mt-1 text-xs text-fg-muted">
               Platform tools and tools imported from your MCP connections are available here.
             </p>
           </div>
-          <button
+          <Button variant="unstyled" size="none"
             type="button"
             disabled={busy}
             aria-label="Close MCP tool picker"
             onClick={onClose}
-            className="rounded-lg p-2 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80 disabled:opacity-40"
+            className="rounded-lg p-2 text-fg-muted transition-colors hover:bg-tint/5 hover:text-fg disabled:opacity-40"
           >
             <i className="ti ti-x" aria-hidden="true" />
-          </button>
+          </Button>
         </header>
 
-        <div role="tablist" aria-label="MCP tool sources" className="flex border-b border-white/[0.06] px-6">
-          <button
+        <div role="tablist" aria-label="MCP tool sources" className="flex border-b border-tint/[0.06] px-6">
+          <Button variant="unstyled" size="none"
             type="button"
             role="tab"
             id="platform-tools-tab"
@@ -173,13 +174,13 @@ export function McpToolPickerModal({
             }}
             className={`border-b-2 px-4 py-3 text-sm transition-colors ${
               activeTab === "platform"
-                ? "border-amber-400 text-amber-200"
-                : "border-transparent text-white/45 hover:text-white/70"
+                ? "border-amber-400 text-accent-fg"
+                : "border-transparent text-fg-muted hover:text-fg-secondary"
             }`}
           >
             Platform tools <span className="ml-1 text-xs opacity-60">{platformTools.length}</span>
-          </button>
-          <button
+          </Button>
+          <Button variant="unstyled" size="none"
             type="button"
             role="tab"
             id="imported-tools-tab"
@@ -191,20 +192,20 @@ export function McpToolPickerModal({
             }}
             className={`border-b-2 px-4 py-3 text-sm transition-colors ${
               activeTab === "imported"
-                ? "border-amber-400 text-amber-200"
-                : "border-transparent text-white/45 hover:text-white/70"
+                ? "border-amber-400 text-accent-fg"
+                : "border-transparent text-fg-muted hover:text-fg-secondary"
             }`}
           >
             Imported MCP tools <span className="ml-1 text-xs opacity-60">{importedTools.length}</span>
-          </button>
+          </Button>
         </div>
 
-        <div className="border-b border-white/[0.06] px-6 py-4">
-          <label htmlFor="agent-mcp-tool-search" className="mb-1.5 block text-xs font-medium text-white/50">
+        <div className="border-b border-tint/[0.06] px-6 py-4">
+          <label htmlFor="agent-mcp-tool-search" className="mb-1.5 block text-xs font-medium text-fg-muted">
             Find a tool
           </label>
           <div className="relative">
-            <i className="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-white/25" aria-hidden="true" />
+            <i className="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" aria-hidden="true" />
             <input
               id="agent-mcp-tool-search"
               type="search"
@@ -226,27 +227,27 @@ export function McpToolPickerModal({
           className="min-h-0 flex-1 overflow-y-auto p-6"
         >
           {error && (
-            <p role="alert" className="mb-4 rounded-lg border border-red-500/15 bg-red-500/5 p-3 text-sm text-red-400">
+            <p role="alert" className="mb-4 rounded-lg border border-red-500/15 bg-red-500/5 p-3 text-sm text-danger-fg">
               {error}
             </p>
           )}
           {isLoading ? (
-            <p className="py-12 text-center text-sm text-white/40">Loading platform and imported MCP tools…</p>
+            <p className="py-12 text-center text-sm text-fg-muted">Loading platform and imported MCP tools…</p>
           ) : loadError ? (
             <div role="alert" className="py-10 text-center">
-              <p className="text-sm text-red-400">Could not load MCP tools.</p>
-              <button
+              <p className="text-sm text-danger-fg">Could not load MCP tools.</p>
+              <Button variant="unstyled" size="none"
                 type="button"
                 onClick={() => void refetch()}
-                className="mt-3 text-xs text-amber-300 hover:text-amber-200"
+                className="mt-3 text-xs text-accent-fg hover:text-accent-fg"
               >
                 Try again
-              </button>
+              </Button>
             </div>
           ) : filteredTools.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/10 px-6 py-12 text-center">
-              <i className="ti ti-tool text-2xl text-white/20" aria-hidden="true" />
-              <p className="mt-3 text-sm text-white/50">
+            <div className="rounded-xl border border-dashed border-tint/10 px-6 py-12 text-center">
+              <i className="ti ti-tool text-2xl text-fg-subtle" aria-hidden="true" />
+              <p className="mt-3 text-sm text-fg-muted">
                 {tabTools.length
                   ? "No tools match your search."
                   : activeTab === "platform"
@@ -254,12 +255,12 @@ export function McpToolPickerModal({
                     : "No tools have been imported from MCP connections yet."}
               </p>
               {!tabTools.length && activeTab === "imported" && (
-                <p className="mt-1 text-xs text-white/30">
+                <p className="mt-1 text-xs text-fg-subtle">
                   Import tools from an MCP connection first. Platform tools are available in the other tab.
                 </p>
               )}
               {!tabTools.length && activeTab === "platform" && (
-                <p className="mt-1 text-xs text-white/30">
+                <p className="mt-1 text-xs text-fg-subtle">
                   Platform tools will appear here when they are configured for your organization.
                 </p>
               )}
@@ -269,11 +270,11 @@ export function McpToolPickerModal({
               {[...groups].map(([serverId, group]) => (
                 <section key={serverId}>
                   <div className="mb-2 flex items-center gap-2">
-                    <h3 className="text-xs font-medium text-white/65">{group.serverName}</h3>
+                    <h3 className="text-xs font-medium text-fg-secondary">{group.serverName}</h3>
                     <span className={`rounded-full px-2 py-0.5 text-[10px] ${
                       group.source === "platform"
-                        ? "bg-violet-400/10 text-violet-200/75"
-                        : "bg-sky-400/10 text-sky-200/75"
+                        ? "bg-violet-400/10 text-violet-200/75 light:text-violet-700"
+                        : "bg-sky-400/10 text-sky-200/75 light:text-sky-700"
                     }`}>
                       {group.source === "platform" ? "Platform tools" : "Imported MCP"}
                     </span>
@@ -290,7 +291,7 @@ export function McpToolPickerModal({
                               ? "border-emerald-500/10 bg-emerald-500/[0.025]"
                               : checked
                                 ? "border-amber-400/25 bg-amber-400/[0.04]"
-                                : "border-white/[0.07] hover:bg-white/[0.02]"
+                                : "border-tint/[0.07] hover:bg-tint/[0.02]"
                           } ${alreadyAssigned ? "cursor-default" : "cursor-pointer"}`}
                         >
                           <input
@@ -303,12 +304,12 @@ export function McpToolPickerModal({
                           />
                           <span className="min-w-0 flex-1">
                             <span className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-mono text-white/80">{tool.name}</span>
+                              <span className="text-sm font-mono text-fg">{tool.name}</span>
                               {alreadyAssigned && (
-                                <span className="text-[10px] text-emerald-300/70">Already added</span>
+                                <span className="text-[10px] text-success-fg">Already added</span>
                               )}
                             </span>
-                            <span className="mt-1 block text-xs leading-relaxed text-white/40">
+                            <span className="mt-1 block text-xs leading-relaxed text-fg-muted">
                               {tool.description || "No description provided."}
                             </span>
                           </span>
@@ -323,48 +324,48 @@ export function McpToolPickerModal({
         </div>
 
         {pageCount > 1 && (
-          <nav aria-label="MCP tool pages" className="flex items-center justify-between border-t border-white/[0.06] px-6 py-3">
-            <button
+          <nav aria-label="MCP tool pages" className="flex items-center justify-between border-t border-tint/[0.06] px-6 py-3">
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={page === 0 || busy}
               onClick={() => setPage((current) => current - 1)}
-              className={`${buttonClass} border border-white/10 text-white/60 hover:bg-white/5`}
+              className={`${buttonClass} border border-tint/10 text-fg-secondary hover:bg-tint/5`}
             >
               Previous
-            </button>
-            <span className="text-xs text-white/40">Page {page + 1} of {pageCount}</span>
-            <button
+            </Button>
+            <span className="text-xs text-fg-muted">Page {page + 1} of {pageCount}</span>
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={page + 1 >= pageCount || busy}
               onClick={() => setPage((current) => current + 1)}
-              className={`${buttonClass} border border-white/10 text-white/60 hover:bg-white/5`}
+              className={`${buttonClass} border border-tint/10 text-fg-secondary hover:bg-tint/5`}
             >
               Next
-            </button>
+            </Button>
           </nav>
         )}
 
-        <footer className="flex flex-col-reverse gap-2 border-t border-white/[0.07] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-xs text-white/35">
+        <footer className="flex flex-col-reverse gap-2 border-t border-tint/[0.07] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-xs text-fg-muted">
             {assignedKeys.size} already added · {selectedTools.length} selected
           </span>
           <div className="flex justify-end gap-2">
-            <button
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={busy}
               onClick={onClose}
-              className={`${buttonClass} border border-white/10 text-white/60 hover:bg-white/5`}
+              className={`${buttonClass} border border-tint/10 text-fg-secondary hover:bg-tint/5`}
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={busy || selectedTools.length === 0}
               onClick={() => void importSelected()}
               className={`${buttonClass} flex items-center gap-2 bg-amber-400 text-surface hover:bg-amber-300`}
             >
               {busy ? "Adding…" : `Add ${selectedTools.length || ""} selected`}
-            </button>
+            </Button>
           </div>
         </footer>
       </section>

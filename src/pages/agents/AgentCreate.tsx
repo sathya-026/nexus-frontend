@@ -1,4 +1,5 @@
 // src/pages/agents/AgentCreate.tsx
+import { Button } from "../../components/ui/Button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -12,23 +13,23 @@ import { useToast } from "../../hooks/useToast";
 
 function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor: string }) {
   return (
-    <label htmlFor={htmlFor} className="block text-xs text-white/50 mb-1.5 font-medium">
+    <label htmlFor={htmlFor} className="block text-xs text-fg-muted mb-1.5 font-medium">
       {children}
     </label>
   );
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="text-white/20 text-xs mt-1">{children}</p>;
+  return <p className="text-fg-subtle text-xs mt-1">{children}</p>;
 }
 
 function FieldError({ children }: { children: React.ReactNode }) {
-  return <p className="text-red-400 text-xs mt-1.5">{children}</p>;
+  return <p className="text-danger-fg text-xs mt-1.5">{children}</p>;
 }
 
 function inputCls(err: boolean) {
-  return `w-full bg-[#0c0c18] border rounded-lg px-4 py-2.5 text-sm text-white
-          placeholder-white/15 focus:outline-none focus:ring-1 transition-colors
+  return `w-full bg-app border rounded-lg px-4 py-2.5 text-sm text-fg
+          placeholder-fg-subtle focus:outline-none focus:ring-1 transition-colors
           ${err
       ? "border-red-500/40 focus:ring-red-500/20"
       : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
@@ -37,7 +38,7 @@ function inputCls(err: boolean) {
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-[11px] font-medium uppercase tracking-widest text-white/30 mb-5">
+    <h2 className="text-[11px] font-medium uppercase tracking-widest text-fg-subtle mb-5">
       {children}
     </h2>
   );
@@ -106,7 +107,7 @@ export function AgentCreate() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-3 backdrop-blur-sm sm:p-6"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isSubmitting) navigate("/agents");
@@ -116,29 +117,29 @@ export function AgentCreate() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-agent-title"
-        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11111d] shadow-2xl shadow-black/50"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
       >
-        <header className="flex items-start justify-between gap-4 border-b border-white/[0.07] px-5 py-5 sm:px-7">
+        <header className="flex items-start justify-between gap-4 border-b border-tint/[0.07] px-5 py-5 sm:px-7">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
               <i className="ti ti-sparkles text-xl" aria-hidden="true" />
             </div>
             <div>
-              <h1 id="create-agent-title" className="text-xl font-medium text-white">Create a new agent</h1>
-              <p className="mt-1 text-sm text-white/40">
+              <h1 id="create-agent-title" className="text-xl font-medium text-fg">Create a new agent</h1>
+              <p className="mt-1 text-sm text-fg-muted">
                 Set the basics now. You can refine the agent and its tools later.
               </p>
             </div>
           </div>
-          <button
+          <Button variant="unstyled" size="none"
             type="button"
             aria-label="Close create agent dialog"
             disabled={isSubmitting}
             onClick={() => navigate("/agents")}
-            className="rounded-lg p-2 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80 disabled:opacity-40"
+            className="rounded-lg p-2 text-fg-muted transition-colors hover:bg-tint/5 hover:text-fg disabled:opacity-40"
           >
             <i className="ti ti-x" aria-hidden="true" />
-          </button>
+          </Button>
         </header>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
@@ -186,7 +187,7 @@ export function AgentCreate() {
               </div>
             </section>
 
-            <section className="border-t border-white/[0.06] pt-6">
+            <section className="border-t border-tint/[0.06] pt-6">
               <SectionHeading>AI model</SectionHeading>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -217,7 +218,7 @@ export function AgentCreate() {
               </div>
             </section>
 
-            <section className="border-t border-white/[0.06] pt-6">
+            <section className="border-t border-tint/[0.06] pt-6">
               <SectionHeading>Widget appearance</SectionHeading>
               <div className="space-y-4">
                 <div>
@@ -246,11 +247,11 @@ export function AgentCreate() {
                     <Hint>Use a hex color, such as #f59e0b.</Hint>
                   </div>
                   <div>
-                    <span className="mb-1.5 block text-xs font-medium text-white/50">Preview</span>
+                    <span className="mb-1.5 block text-xs font-medium text-fg-muted">Preview</span>
                     <div
                       aria-label="Accent color preview"
                       style={{ backgroundColor: watchedColor }}
-                      className="h-[42px] rounded-lg border border-white/10 shadow-inner"
+                      className="h-[42px] rounded-lg border border-tint/10 shadow-inner"
                     />
                   </div>
                 </div>
@@ -269,8 +270,8 @@ export function AgentCreate() {
               </div>
             </section>
 
-            <section className="border-t border-white/[0.06] pt-6">
-              <SectionHeading>Allowed domains <span className="font-normal normal-case tracking-normal text-white/25">(optional)</span></SectionHeading>
+            <section className="border-t border-tint/[0.06] pt-6">
+              <SectionHeading>Allowed domains <span className="font-normal normal-case tracking-normal text-fg-subtle">(optional)</span></SectionHeading>
               <Label htmlFor="agent-domains">Where the widget can be embedded</Label>
               <input
                 {...register("allowedDomains")}
@@ -283,19 +284,19 @@ export function AgentCreate() {
             </section>
           </div>
 
-          <footer className="flex flex-col-reverse gap-3 border-t border-white/[0.07] bg-[#11111d] px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
-            <button
+          <footer className="flex flex-col-reverse gap-3 border-t border-tint/[0.07] bg-surface-raised px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={isSubmitting}
               onClick={() => navigate("/agents")}
-              className="rounded-lg border border-white/10 px-5 py-2.5 text-sm font-medium text-white/60 transition-colors hover:border-white/20 hover:text-white disabled:opacity-40"
+              className="rounded-lg border border-tint/10 px-5 py-2.5 text-sm font-medium text-fg-secondary transition-colors hover:border-tint/20 hover:text-fg disabled:opacity-40"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button variant="unstyled" size="none"
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-amber-400 to-orange-400 px-5 py-2.5 text-sm font-semibold text-black transition-all hover:shadow-lg hover:shadow-amber-400/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-amber-400 to-orange-400 px-5 py-2.5 text-sm font-semibold text-on-accent transition-all hover:shadow-lg hover:shadow-amber-400/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>
@@ -308,7 +309,7 @@ export function AgentCreate() {
                   Create agent
                 </>
               )}
-            </button>
+            </Button>
           </footer>
         </form>
       </section>

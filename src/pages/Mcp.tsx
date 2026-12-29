@@ -27,6 +27,8 @@ import type {
 } from "../api/mcp";
 import type { SelectableMcpTool } from "../hooks/useMcp";
 import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
+import { PageContainer } from "../components/layout/PageContainer";
+import { Button } from "../components/ui/Button";
 
 type HeaderEntry = { key: string; value: string };
 type ConnectionDraft = {
@@ -38,8 +40,8 @@ type ConnectionDraft = {
 };
 
 const fieldClass =
-  "w-full bg-[#0c0c18] border border-surface-border rounded-lg px-3 py-2 text-sm text-white " +
-  "placeholder-white/20 focus:outline-none focus:border-amber-400/40 focus:ring-1 focus:ring-amber-400/20";
+  "w-full bg-app border border-surface-border rounded-lg px-3 py-2 text-sm text-fg " +
+  "placeholder-fg-subtle20 focus:outline-none focus:border-amber-400/40 focus:ring-1 focus:ring-amber-400/20";
 const buttonClass =
   "px-4 py-2 rounded-lg text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
 
@@ -68,17 +70,17 @@ function HeaderRows({
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="text-xs text-white/40 uppercase tracking-wide">Request headers</label>
-        <button
+        <label className="text-xs text-fg-muted uppercase tracking-wide">Request headers</label>
+        <Button variant="unstyled" size="none"
           type="button"
           disabled={disabled}
           onClick={() => onChange([...headers, { key: "", value: "" }])}
           className="text-xs text-amber-400/80 hover:text-amber-300"
         >
           + Add header
-        </button>
+        </Button>
       </div>
-      {!headers.length && <p className="text-xs text-white/25 mb-2">No custom headers.</p>}
+      {!headers.length && <p className="text-xs text-fg-subtle mb-2">No custom headers.</p>}
       <div className="space-y-2">
         {headers.map((header, index) => (
           <div className="grid grid-cols-[1fr_1fr_auto] gap-2" key={index}>
@@ -108,15 +110,15 @@ function HeaderRows({
               placeholder="Secret value"
               className={fieldClass}
             />
-            <button
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={disabled}
               aria-label={`Remove header ${index + 1}`}
               onClick={() => onChange(headers.filter((_, itemIndex) => itemIndex !== index))}
-              className="px-2 text-white/40 hover:text-red-400"
+              className="px-2 text-fg-muted hover:text-danger-fg"
             >
               <i className="ti ti-x" aria-hidden="true" />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
@@ -250,7 +252,7 @@ function ConnectionForm({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) onCancel();
@@ -260,90 +262,90 @@ function ConnectionForm({
         role="dialog"
         aria-modal="true"
         aria-labelledby="mcp-connection-title"
-        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#11111d] shadow-2xl shadow-black/50"
+        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl shadow-black/50"
       >
-        <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-white/[0.07] bg-[#11111d]/95 px-6 py-5 backdrop-blur">
+        <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-tint/[0.07] bg-surface-raised/95 px-6 py-5 backdrop-blur">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
               <i className={`ti ${editing ? "ti-settings" : "ti-plug-connected"} text-lg`} aria-hidden="true" />
             </div>
             <div>
-              <h2 id="mcp-connection-title" className="text-lg font-medium text-white">
+              <h2 id="mcp-connection-title" className="text-lg font-medium text-fg">
                 {editing ? "Edit connection" : "Add an MCP connection"}
               </h2>
-              <p className="mt-1 max-w-lg text-xs leading-relaxed text-white/40">
-            {editing
+              <p className="mt-1 max-w-lg text-xs leading-relaxed text-fg-muted">
+                {editing
                   ? "Update the endpoint or connection settings. Saved credentials are never returned."
                   : "Connect an external server to your organization. You can assign its tools to agents separately."}
               </p>
             </div>
           </div>
-          <button
+          <Button variant="unstyled" size="none"
             type="button"
             disabled={busy}
             aria-label={createdServer ? "Finish" : "Close connection dialog"}
             onClick={onCancel}
-            className="rounded-lg p-2 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80 disabled:opacity-40"
+            className="rounded-lg p-2 text-fg-muted transition-colors hover:bg-tint/5 hover:text-fg-secondary disabled:opacity-40"
           >
             <i className="ti ti-x" aria-hidden="true" />
-          </button>
+          </Button>
         </header>
 
         <div className="space-y-5 p-6">
           <form onSubmit={submitTest} className="space-y-5">
-            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 sm:p-5">
+            <div className="rounded-xl border border-tint/[0.07] bg-tint/[0.02] p-4 sm:p-5">
               <div className="mb-4">
-                <h3 className="text-sm font-medium text-white/80">Connection details</h3>
-                <p className="mt-1 text-xs text-white/35">Enter the endpoint and how it should authenticate.</p>
+                <h3 className="text-sm font-medium text-fg-secondary">Connection details</h3>
+                <p className="mt-1 text-xs text-fg-muted">Enter the endpoint and how it should authenticate.</p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="mcp-name" className="mb-1.5 block text-xs font-medium text-white/55">Connection name</label>
-            <input
-              id="mcp-name"
-              required
-              disabled={!!createdServer}
-              value={draft.name}
-              onChange={(event) => updateDraft({ name: event.target.value })}
-              placeholder="CRM MCP"
-              className={`${fieldClass} py-2.5`}
-            />
-          </div>
-          <div>
-            <label htmlFor="mcp-url" className="mb-1.5 block text-xs font-medium text-white/55">Endpoint URL</label>
-            <input
-              id="mcp-url"
-              required
-              type="url"
-              disabled={!!createdServer}
-              value={draft.endpointUrl}
-              onChange={(event) => updateDraft({ endpointUrl: event.target.value })}
-              placeholder="https://mcp.example.com/mcp"
-              className={`${fieldClass} py-2.5`}
-            />
-          </div>
-          <div>
-            <label htmlFor="mcp-auth-type" className="mb-1.5 block text-xs font-medium text-white/55">Authentication</label>
-            <select
-              id="mcp-auth-type"
-              disabled={!!createdServer}
-              value={draft.authType}
-              onChange={(event) => updateDraft({ authType: event.target.value as ConnectionDraft["authType"] })}
-              className={`${fieldClass} py-2.5`}
-            >
-              <option value="none">None</option>
-              <option value="basic">Basic</option>
-              <option value="bearer">Bearer</option>
-              <option value="apiKey">API key</option>
-            </select>
-          </div>
-        </div>
+                <div>
+                  <label htmlFor="mcp-name" className="mb-1.5 block text-xs font-medium text-fg-secondary">Connection name</label>
+                  <input
+                    id="mcp-name"
+                    required
+                    disabled={!!createdServer}
+                    value={draft.name}
+                    onChange={(event) => updateDraft({ name: event.target.value })}
+                    placeholder="CRM MCP"
+                    className={`${fieldClass} py-2.5`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="mcp-url" className="mb-1.5 block text-xs font-medium text-fg-secondary">Endpoint URL</label>
+                  <input
+                    id="mcp-url"
+                    required
+                    type="url"
+                    disabled={!!createdServer}
+                    value={draft.endpointUrl}
+                    onChange={(event) => updateDraft({ endpointUrl: event.target.value })}
+                    placeholder="https://mcp.example.com/mcp"
+                    className={`${fieldClass} py-2.5`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="mcp-auth-type" className="mb-1.5 block text-xs font-medium text-fg-secondary">Authentication</label>
+                  <select
+                    id="mcp-auth-type"
+                    disabled={!!createdServer}
+                    value={draft.authType}
+                    onChange={(event) => updateDraft({ authType: event.target.value as ConnectionDraft["authType"] })}
+                    className={`${fieldClass} py-2.5`}
+                  >
+                    <option value="none">None</option>
+                    <option value="basic">Basic</option>
+                    <option value="bearer">Bearer</option>
+                    <option value="apiKey">API key</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
-            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4 sm:p-5">
+            <div className="rounded-xl border border-tint/[0.07] bg-tint/[0.02] p-4 sm:p-5">
               <div className="mb-3">
-                <h3 className="text-sm font-medium text-white/80">Optional request headers</h3>
-                <p className="mt-1 text-xs text-white/35">Values are masked and sent only with the connection request.</p>
+                <h3 className="text-sm font-medium text-fg-secondary">Optional request headers</h3>
+                <p className="mt-1 text-xs text-fg-muted">Values are masked and sent only with the connection request.</p>
               </div>
               <HeaderRows
                 headers={draft.headers}
@@ -353,7 +355,7 @@ function ConnectionForm({
             </div>
 
             {editing && (
-              <label className="flex items-center gap-2 text-sm text-white/55">
+              <label className="flex items-center gap-2 text-sm text-fg-secondary">
                 <input
                   type="checkbox"
                   disabled={!!createdServer}
@@ -365,16 +367,16 @@ function ConnectionForm({
             )}
 
             {!editing && !createdServer && (
-              <div className="flex flex-col-reverse gap-2 border-t border-white/[0.07] pt-5 sm:flex-row sm:justify-end">
-                <button
+              <div className="flex flex-col-reverse gap-2 border-t border-tint/[0.07] pt-5 sm:flex-row sm:justify-end">
+                <Button variant="unstyled" size="none"
                   type="button"
                   disabled={busy}
                   onClick={onCancel}
-                  className={`${buttonClass} border border-white/10 text-white/60 hover:bg-white/5`}
+                  className={`${buttonClass} border border-tint/10 text-fg-secondary hover:bg-tint/5`}
                 >
                   Cancel
-                </button>
-                <button
+                </Button>
+                <Button variant="unstyled" size="none"
                   type="submit"
                   disabled={busy || !draft.name.trim() || !draft.endpointUrl.trim()}
                   className={`${buttonClass} flex items-center justify-center gap-2 bg-amber-400 text-surface hover:bg-amber-300`}
@@ -390,105 +392,105 @@ function ConnectionForm({
                       Test connection
                     </>
                   )}
-                </button>
+                </Button>
               </div>
             )}
           </form>
 
           {error && (
-            <p role="alert" className="text-sm text-red-400 bg-red-500/5 border border-red-500/15 rounded-lg p-3">
+            <p role="alert" className="text-sm text-danger-fg bg-red-500/5 border border-red-500/15 rounded-lg p-3">
               {error}
             </p>
           )}
 
           {preview && !editing && (
-        <div className="border-t border-surface-border pt-5 space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="text-sm text-white/75">Discovered tools ({preview.length})</h3>
-            <span className="text-xs text-white/30">Choose tools to add to the organization catalog (optional)</span>
-          </div>
-          {preview.length === 0 ? (
-            <p className="text-sm text-white/35 border border-dashed border-surface-border rounded-lg p-4">
-              The connection test found no tools.
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {preview.map((tool) => (
-                <label key={tool.name} className="block border border-surface-border rounded-lg p-3 cursor-pointer hover:bg-white/[0.02]">
-                  <span className="flex items-start gap-3">
-                    <input
-                      type="checkbox"
-                      disabled={syncCatalog.isPending}
-                      checked={selectedNames.includes(tool.name)}
-                      onChange={() => toggleTool(tool.name)}
-                      className="mt-1"
-                    />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-mono text-white/80">{tool.name}</span>
-                      <span className="block text-xs text-white/40 mt-1">{tool.description || "No description provided."}</span>
-                      {tool.inputSchema && (
-                        <pre className="mt-2 overflow-auto text-[11px] text-white/35 bg-black/20 rounded p-2">
-                          {JSON.stringify(tool.inputSchema, null, 2)}
-                        </pre>
+            <div className="border-t border-surface-border pt-5 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm text-fg-secondary">Discovered tools ({preview.length})</h3>
+                <span className="text-xs text-fg-subtle">Choose tools to add to the organization catalog (optional)</span>
+              </div>
+              {preview.length === 0 ? (
+                <p className="text-sm text-fg-muted border border-dashed border-surface-border rounded-lg p-4">
+                  The connection test found no tools.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {preview.map((tool) => (
+                    <label key={tool.name} className="block border border-surface-border rounded-lg p-3 cursor-pointer hover:bg-tint/[0.02]">
+                      <span className="flex items-start gap-3">
+                        <input
+                          type="checkbox"
+                          disabled={syncCatalog.isPending}
+                          checked={selectedNames.includes(tool.name)}
+                          onChange={() => toggleTool(tool.name)}
+                          className="mt-1"
+                        />
+                        <span className="min-w-0">
+                          <span className="block text-sm font-mono text-fg-secondary">{tool.name}</span>
+                          <span className="block text-xs text-fg-muted mt-1">{tool.description || "No description provided."}</span>
+                          {tool.inputSchema && (
+                            <pre className="mt-2 overflow-auto text-[11px] text-fg-muted bg-tint/5 rounded p-2">
+                              {JSON.stringify(tool.inputSchema, null, 2)}
+                            </pre>
                           )}
-                    </span>
-                  </span>
-                </label>
-              ))}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
           )}
-        </div>
-      )}
 
           {!editing && (
-        <div className="flex flex-col-reverse gap-2 border-t border-white/[0.07] pt-5 sm:flex-row sm:justify-end">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onCancel}
-            className={`${buttonClass} border border-white/10 text-white/60 hover:bg-white/5`}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={busy || !draft.name.trim() || !draft.endpointUrl.trim()}
-            onClick={() => void save()}
-            className={`${buttonClass} bg-gradient-to-r from-amber-400 to-orange-400 text-surface hover:shadow-lg hover:shadow-amber-400/20`}
-          >
-            {create.isPending
-              ? "Saving connection…"
-              : syncCatalog.isPending
-                ? "Adding tools to catalog…"
-                : createdServer
-                  ? selectedNames.length ? "Retry catalog sync" : "Finish"
-                  : preview && selectedNames.length
-                    ? `Save connection and add ${selectedNames.length} to catalog`
-                    : "Save connection"}
-          </button>
-        </div>
-      )}
+            <div className="flex flex-col-reverse gap-2 border-t border-tint/[0.07] pt-5 sm:flex-row sm:justify-end">
+              <Button variant="unstyled" size="none"
+                type="button"
+                disabled={busy}
+                onClick={onCancel}
+                className={`${buttonClass} border border-tint/10 text-fg-secondary hover:bg-tint/5`}
+              >
+                Cancel
+              </Button>
+              <Button variant="unstyled" size="none"
+                type="button"
+                disabled={busy || !draft.name.trim() || !draft.endpointUrl.trim()}
+                onClick={() => void save()}
+                className={`${buttonClass} bg-gradient-to-r from-amber-400 to-orange-400 text-surface hover:shadow-lg hover:shadow-amber-400/20`}
+              >
+                {create.isPending
+                  ? "Saving connection…"
+                  : syncCatalog.isPending
+                    ? "Adding tools to catalog…"
+                    : createdServer
+                      ? selectedNames.length ? "Retry catalog sync" : "Finish"
+                      : preview && selectedNames.length
+                        ? `Save connection and add ${selectedNames.length} to catalog`
+                        : "Save connection"}
+              </Button>
+            </div>
+          )}
 
           {editing && (
-        <div className="flex flex-col-reverse gap-2 border-t border-white/[0.07] pt-5 sm:flex-row sm:justify-end">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onCancel}
-            className={`${buttonClass} border border-white/10 text-white/60 hover:bg-white/5`}
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            disabled={busy || !draft.name.trim() || !draft.endpointUrl.trim()}
-            onClick={() => void save()}
-            className={`${buttonClass} bg-gradient-to-r from-amber-400 to-orange-400 text-surface hover:shadow-lg hover:shadow-amber-400/20`}
-          >
-            {update.isPending ? "Saving…" : "Save changes"}
-          </button>
-        </div>
-      )}
+            <div className="flex flex-col-reverse gap-2 border-t border-tint/[0.07] pt-5 sm:flex-row sm:justify-end">
+              <Button variant="unstyled" size="none"
+                type="button"
+                disabled={busy}
+                onClick={onCancel}
+                className={`${buttonClass} border border-tint/10 text-fg-secondary hover:bg-tint/5`}
+              >
+                Cancel
+              </Button>
+              <Button variant="unstyled" size="none"
+                type="button"
+                disabled={busy || !draft.name.trim() || !draft.endpointUrl.trim()}
+                onClick={() => void save()}
+                className={`${buttonClass} bg-gradient-to-r from-amber-400 to-orange-400 text-surface hover:shadow-lg hover:shadow-amber-400/20`}
+              >
+                {update.isPending ? "Saving…" : "Save changes"}
+              </Button>
+            </div>
+          )}
         </div>
       </section>
     </div>
@@ -586,7 +588,7 @@ function McpToolSelectionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !busy) onClose();
@@ -596,37 +598,37 @@ function McpToolSelectionModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="mcp-tool-selection-title"
-        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11111d] shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
       >
-        <header className="flex items-start justify-between gap-4 border-b border-white/[0.07] px-6 py-5">
+        <header className="flex items-start justify-between gap-4 border-b border-tint/[0.07] px-6 py-5">
           <div className="flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
               <i className="ti ti-tool text-lg" aria-hidden="true" />
             </span>
             <div>
-              <h2 id="mcp-tool-selection-title" className="text-lg font-medium text-white">Choose tools for {agentName}</h2>
-              <p className="mt-1 text-xs text-white/40">
+              <h2 id="mcp-tool-selection-title" className="text-lg font-medium text-fg">Choose tools for {agentName}</h2>
+              <p className="mt-1 text-xs text-fg-muted">
                 Pick from platform tools and tools already imported into your organization.
               </p>
             </div>
           </div>
-          <button
+          <Button variant="unstyled" size="none"
             type="button"
             disabled={busy}
             aria-label="Close tool selection"
             onClick={onClose}
-            className="rounded-lg p-2 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80 disabled:opacity-40"
+            className="rounded-lg p-2 text-fg-muted transition-colors hover:bg-tint/5 hover:text-fg-secondary disabled:opacity-40"
           >
             <i className="ti ti-x" aria-hidden="true" />
-          </button>
+          </Button>
         </header>
 
-        <div className="border-b border-white/[0.06] px-6 py-4">
-          <label htmlFor="mcp-tool-search" className="mb-1.5 block text-xs font-medium text-white/50">
+        <div className="border-b border-tint/[0.06] px-6 py-4">
+          <label htmlFor="mcp-tool-search" className="mb-1.5 block text-xs font-medium text-fg-muted">
             Search tools or servers
           </label>
           <div className="relative">
-            <i className="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-white/25" aria-hidden="true" />
+            <i className="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" aria-hidden="true" />
             <input
               id="mcp-tool-search"
               type="search"
@@ -643,49 +645,48 @@ function McpToolSelectionModal({
 
         <div className="min-h-0 flex-1 overflow-y-auto p-6">
           {error && (
-            <p role="alert" className="mb-4 rounded-lg border border-red-500/15 bg-red-500/5 p-3 text-sm text-red-400">
+            <p role="alert" className="mb-4 rounded-lg border border-red-500/15 bg-red-500/5 p-3 text-sm text-danger-fg">
               {error}
             </p>
           )}
           {isLoading ? (
-            <p className="py-12 text-center text-sm text-white/40">Loading available MCP tools…</p>
+            <p className="py-12 text-center text-sm text-fg-muted">Loading available MCP tools…</p>
           ) : loadError ? (
             <div role="alert" className="py-10 text-center">
-              <p className="text-sm text-red-400">Could not load tools for selection.</p>
-              <button
+              <p className="text-sm text-danger-fg">Could not load tools for selection.</p>
+              <Button variant="unstyled" size="none"
                 type="button"
                 onClick={() => void refetch()}
                 className="mt-3 text-xs text-amber-300 hover:text-amber-200"
               >
                 Try again
-              </button>
+              </Button>
             </div>
           ) : filteredTools.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/10 px-6 py-12 text-center">
-              <i className="ti ti-tool text-2xl text-white/20" aria-hidden="true" />
-              <p className="mt-3 text-sm text-white/50">
+            <div className="rounded-xl border border-dashed border-tint/10 px-6 py-12 text-center">
+              <i className="ti ti-tool text-2xl text-fg-subtle" aria-hidden="true" />
+              <p className="mt-3 text-sm text-fg-muted">
                 {tools.length ? "No tools match your search." : "No available MCP tools yet."}
               </p>
               {!tools.length && (
-                <p className="mt-1 text-xs text-white/30">
+                <p className="mt-1 text-xs text-fg-subtle">
                   Sync external MCP tools to the organization catalog, or check back for platform tools.
                 </p>
               )}
             </div>
           ) : (
             <div className="space-y-5">
-              <p className="text-xs text-white/35">
+              <p className="text-xs text-fg-muted">
                 {assignedKeys.size} already assigned · {selectedTools.length} selected to add
               </p>
               {[...groups].map(([serverId, group]) => (
                 <section key={serverId}>
                   <div className="mb-2 flex items-center gap-2">
-                    <h3 className="text-xs font-medium text-white/65">{group.serverName}</h3>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] ${
-                      group.source === "platform"
+                    <h3 className="text-xs font-medium text-fg-secondary">{group.serverName}</h3>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] ${group.source === "platform"
                         ? "bg-violet-400/10 text-violet-200/75"
                         : "bg-sky-400/10 text-sky-200/75"
-                    }`}>
+                      }`}>
                       {group.source === "platform" ? "Platform" : "Imported MCP"}
                     </span>
                   </div>
@@ -696,13 +697,12 @@ function McpToolSelectionModal({
                       return (
                         <label
                           key={tool.key}
-                          className={`flex items-start gap-3 rounded-lg border p-3 ${
-                            alreadyAssigned
+                          className={`flex items-start gap-3 rounded-lg border p-3 ${alreadyAssigned
                               ? "border-emerald-500/10 bg-emerald-500/[0.025]"
                               : checked
                                 ? "border-amber-400/25 bg-amber-400/[0.04]"
-                                : "border-white/[0.07] hover:bg-white/[0.02]"
-                          } ${alreadyAssigned ? "cursor-default" : "cursor-pointer"}`}
+                                : "border-tint/[0.07] hover:bg-tint/[0.02]"
+                            } ${alreadyAssigned ? "cursor-default" : "cursor-pointer"}`}
                         >
                           <input
                             type="checkbox"
@@ -714,12 +714,12 @@ function McpToolSelectionModal({
                           />
                           <span className="min-w-0 flex-1">
                             <span className="flex flex-wrap items-center gap-2">
-                              <span className="text-sm font-mono text-white/80">{tool.name}</span>
+                              <span className="text-sm font-mono text-fg-secondary">{tool.name}</span>
                               {alreadyAssigned && (
                                 <span className="text-[10px] text-emerald-300/70">Already assigned</span>
                               )}
                             </span>
-                            <span className="mt-1 block text-xs leading-relaxed text-white/40">
+                            <span className="mt-1 block text-xs leading-relaxed text-fg-muted">
                               {tool.description || "No description provided."}
                             </span>
                           </span>
@@ -734,48 +734,48 @@ function McpToolSelectionModal({
         </div>
 
         {pageCount > 1 && (
-          <nav aria-label="Tool selection pages" className="flex items-center justify-between border-t border-white/[0.06] px-6 py-3">
-            <button
+          <nav aria-label="Tool selection pages" className="flex items-center justify-between border-t border-tint/[0.06] px-6 py-3">
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={page === 0 || busy}
               onClick={() => setPage((current) => current - 1)}
-              className={`${buttonClass} border border-white/10 text-white/60 hover:bg-white/5`}
+              className={`${buttonClass} border border-tint/10 text-fg-secondary hover:bg-tint/5`}
             >
               Previous
-            </button>
-            <span className="text-xs text-white/40">Page {page + 1} of {pageCount}</span>
-            <button
+            </Button>
+            <span className="text-xs text-fg-muted">Page {page + 1} of {pageCount}</span>
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={page + 1 >= pageCount || busy}
               onClick={() => setPage((current) => current + 1)}
-              className={`${buttonClass} border border-white/10 text-white/60 hover:bg-white/5`}
+              className={`${buttonClass} border border-tint/10 text-fg-secondary hover:bg-tint/5`}
             >
               Next
-            </button>
+            </Button>
           </nav>
         )}
 
-        <footer className="flex flex-col-reverse gap-2 border-t border-white/[0.07] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-xs text-white/35">
+        <footer className="flex flex-col-reverse gap-2 border-t border-tint/[0.07] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-xs text-fg-muted">
             {selectedTools.length} selected · existing assignments stay unchanged
           </span>
           <div className="flex justify-end gap-2">
-            <button
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={busy}
               onClick={onClose}
-              className={`${buttonClass} border border-white/10 text-white/60 hover:bg-white/5`}
+              className={`${buttonClass} border border-tint/10 text-fg-secondary hover:bg-tint/5`}
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={busy || selectedTools.length === 0}
               onClick={() => void importSelected()}
               className={`${buttonClass} flex items-center gap-2 bg-amber-400 text-surface hover:bg-amber-300`}
             >
               {busy ? "Importing…" : `Import ${selectedTools.length || ""} selected`}
-            </button>
+            </Button>
           </div>
         </footer>
       </section>
@@ -797,23 +797,23 @@ function SyncConfirm({
   onConfirm: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="presentation">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4" role="presentation">
       <div role="dialog" aria-modal="true" aria-labelledby="sync-confirm-title" className="w-full max-w-md rounded-xl border border-surface-border bg-surface p-6">
-        <h2 id="sync-confirm-title" className="text-white font-medium">Apply MCP sync?</h2>
-        <p className="text-sm text-white/45 mt-2">
+        <h2 id="sync-confirm-title" className="text-fg font-medium">Apply MCP sync?</h2>
+        <p className="text-sm text-fg-muted mt-2">
           This will make the selected tools the complete set assigned to this agent for this server.
           {preview.removed.length > 0 && ` ${preview.removed.length} removed server tool(s) will no longer be available.`}
         </p>
-        <p className="text-xs text-white/35 mt-3">
+        <p className="text-xs text-fg-muted mt-3">
           {selectedNames.length} tool(s) will remain selected. Choosing none clears this server’s assignments.
         </p>
         <div className="flex justify-end gap-2 mt-6">
-          <button type="button" disabled={busy} onClick={onCancel} className={`${buttonClass} text-white/55 hover:bg-white/5`}>
+          <Button variant="unstyled" size="none" type="button" disabled={busy} onClick={onCancel} className={`${buttonClass} text-fg-secondary hover:bg-tint/5`}>
             Cancel
-          </button>
-          <button type="button" disabled={busy} onClick={onConfirm} className={`${buttonClass} bg-amber-500 text-surface hover:bg-amber-400`}>
+          </Button>
+          <Button variant="unstyled" size="none" type="button" disabled={busy} onClick={onConfirm} className={`${buttonClass} bg-amber-500 text-surface hover:bg-amber-400`}>
             {busy ? "Applying…" : "Confirm sync"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -897,50 +897,50 @@ function ServerCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="text-white/85 text-sm font-medium">{server.name}</h3>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full ${server.status ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-white/35"}`}>
+            <h3 className="text-fg-secondary text-sm font-medium">{server.name}</h3>
+            <span className={`text-[10px] px-2 py-0.5 rounded-full ${server.status ? "bg-emerald-500/10 text-success-fg" : "bg-tint/5 text-fg-muted"}`}>
               {server.status ? "Enabled" : "Disabled"}
             </span>
           </div>
           {server.serverType === "external" && (
-            <p className="text-white/30 text-xs mt-1 break-all">{server.endpointUrl}</p>
+            <p className="text-fg-subtle text-xs mt-1 break-all">{server.endpointUrl}</p>
           )}
-          <p className="text-white/25 text-[11px] mt-1">
+          <p className="text-fg-subtle text-[11px] mt-1">
             Auth: {server.authType} · Last synced: {server.lastSyncedAt ? new Date(server.lastSyncedAt).toLocaleString() : "Never"}
           </p>
         </div>
         {canManage && server.serverType === "external" && (
           <div className="flex gap-2">
-            <button type="button" onClick={onEdit} className="text-xs text-white/45 hover:text-white/80 px-2 py-1">
+            <Button variant="ghost" size="sm" type="button" onClick={onEdit} >
               Edit
-            </button>
-            <button type="button" onClick={onDelete} className="text-xs text-red-400/70 hover:text-red-300 px-2 py-1">
+            </Button>
+            <Button variant="unstyled" size="sm" type="button" onClick={onDelete} className="text-danger-fg hover:bg-danger-fg/10 rounded-lg">
               Delete
-            </button>
+            </Button>
           </div>
         )}
       </div>
 
       <div className="mt-4 border-t border-surface-border pt-4">
-        <h4 className="text-xs text-white/50 uppercase tracking-wide mb-3">
+        <h4 className="text-xs text-fg-muted uppercase tracking-wide mb-3">
           {server.serverType === "internal" ? "Available platform tools" : "Active imported tools"}
         </h4>
         {isLoading ? (
-          <p className="text-xs text-white/30">Loading tools…</p>
+          <p className="text-xs text-fg-subtle">Loading tools…</p>
         ) : catalogError ? (
-          <p role="alert" className="text-xs text-red-400">Could not load tools for this MCP server.</p>
+          <p role="alert" className="text-xs text-danger-fg">Could not load tools for this MCP server.</p>
         ) : catalog.length === 0 ? (
-          <p className="text-xs text-white/30">No active imported tools from this server.</p>
+          <p className="text-xs text-fg-subtle">No active imported tools from this server.</p>
         ) : (
           <div className="space-y-2">
             {catalog.map((tool) => {
               const isAssigned = assignedNames.includes(tool.mcpToolName ?? tool.name);
               return (
                 <div key={tool.id} className="flex items-center justify-between gap-3 text-xs">
-                  <span className="font-mono text-white/70">{tool.name}</span>
-                  <span className={isAssigned ? "text-emerald-400/70" : "text-white/25"}>
+                  <span className="font-mono text-fg-secondary">{tool.name}</span>
+                  {/* <span className={isAssigned ? "text-success-fg/70" : "text-fg-subtle"}>
                     {isAssigned ? "Assigned to agent" : "Not assigned"}
-                  </span>
+                  </span> */}
                 </div>
               );
             })}
@@ -950,11 +950,11 @@ function ServerCard({
 
       {canManage && server.serverType === "external" && catalog.length > 0 && (
         <div className="mt-4 border-t border-surface-border pt-4 space-y-3">
-          <h4 className="text-xs text-white/50 uppercase tracking-wide">Organization catalog sync</h4>
-          <p className="text-xs text-white/30">Refresh selected tool definitions without assigning them to an agent.</p>
+          <h4 className="text-xs text-fg-muted uppercase tracking-wide">Organization catalog sync</h4>
+          <p className="text-xs text-fg-subtle">Refresh selected tool definitions without assigning them to an agent.</p>
           <div className="grid sm:grid-cols-2 gap-2">
             {catalog.map((tool) => (
-              <label key={tool.id} className="flex items-center gap-2 text-xs text-white/55 cursor-pointer">
+              <label key={tool.id} className="flex items-center gap-2 text-xs text-fg-secondary cursor-pointer">
                 <input
                   type="checkbox"
                   aria-label={`Sync ${tool.name} to organization catalog`}
@@ -966,40 +966,40 @@ function ServerCard({
               </label>
             ))}
           </div>
-          <button
+          <Button variant="unstyled" size="none"
             type="button"
             disabled={!selectedCatalogNames.length || catalogSyncMutation.isPending}
             onClick={() => void syncCatalog()}
-            className={`${buttonClass} border border-white/10 text-white/70 hover:bg-white/5`}
+            className={`${buttonClass} border border-tint/10 text-fg-secondary hover:bg-tint/5`}
           >
             {catalogSyncMutation.isPending ? "Syncing catalog…" : "Sync selected catalog tools"}
-          </button>
+          </Button>
         </div>
       )}
 
       {agentId && canManage && server.serverType === "external" && (
         <div className="mt-4 border-t border-surface-border pt-4">
-          <button
+          <Button variant="unstyled" size="none"
             type="button"
             disabled={previewMutation.isPending}
             onClick={() => void loadSyncPreview()}
             className={`${buttonClass} border border-amber-500/20 text-amber-300/80 hover:bg-amber-500/5`}
           >
             {previewMutation.isPending ? "Checking…" : "Preview sync"}
-          </button>
+          </Button>
         </div>
       )}
       {agentId && !canManage && (
-        <p className="mt-4 text-xs text-white/30">Only organization admins and owners can change MCP assignments.</p>
+        <p className="mt-4 text-xs text-fg-subtle">Only organization admins and owners can change MCP assignments.</p>
       )}
 
       {server.serverType === "external" && syncPreview && (
         <div className="mt-4 border-t border-amber-500/15 pt-4 space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="text-xs uppercase tracking-wide text-amber-200/75">Sync preview</h4>
-            <button type="button" onClick={() => setSyncPreview(null)} className="text-xs text-white/35 hover:text-white/70">Close preview</button>
+            <Button variant="unstyled" size="none" type="button" onClick={() => setSyncPreview(null)} className="text-xs text-fg-muted hover:text-fg-secondary">Close preview</Button>
           </div>
-          {!syncPreview.hasChanges && <p className="text-xs text-white/35">No server changes detected.</p>}
+          {!syncPreview.hasChanges && <p className="text-xs text-fg-muted">No server changes detected.</p>}
           <div className="space-y-2">
             {syncPreview.tools.map((tool) => (
               <label key={tool.name} className="flex items-start gap-2 text-xs">
@@ -1011,14 +1011,14 @@ function ServerCard({
                   className="mt-0.5"
                 />
                 <span className="min-w-0">
-                  <span className={`font-mono ${tool.status === "new" ? "text-sky-300" : tool.status === "updated" ? "text-amber-300" : "text-white/65"}`}>
+                  <span className={`font-mono ${tool.status === "new" ? "text-sky-300" : tool.status === "updated" ? "text-amber-300" : "text-fg-secondary"}`}>
                     {tool.name}
                   </span>
-                  <span className="ml-2 text-white/35">
+                  <span className="ml-2 text-fg-muted">
                     {tool.status === "new" ? "New — not selected" : tool.status === "updated" ? "Changed" : "Current"}
                     {tool.imported ? " · in catalog" : " · not imported"}
                   </span>
-                  {tool.description && <span className="block text-white/35 mt-1">{tool.description}</span>}
+                  {tool.description && <span className="block text-fg-muted mt-1">{tool.description}</span>}
                 </span>
               </label>
             ))}
@@ -1028,7 +1028,7 @@ function ServerCard({
               <p className="text-xs text-red-300/80 mb-2">Removed from server</p>
               <ul className="space-y-1">
                 {syncPreview.removed.map((tool) => (
-                  <li key={tool.name} className="text-xs text-white/45">
+                  <li key={tool.name} className="text-xs text-fg-muted">
                     <span className="font-mono">{tool.name}</span>
                     <span className="ml-2">{tool.imported ? "Imported" : "Not imported"}{tool.selected ? " · currently assigned" : ""}</span>
                   </li>
@@ -1036,14 +1036,14 @@ function ServerCard({
               </ul>
             </div>
           )}
-          <button
+          <Button variant="unstyled" size="none"
             type="button"
             onClick={() => setConfirmSync(true)}
             className={`${buttonClass} bg-amber-500 hover:bg-amber-400 text-surface`}
           >
             Apply selected set…
-          </button>
-          <p className="text-[11px] text-white/25">Preview does not change the catalog or agent assignments.</p>
+          </Button>
+          <p className="text-[11px] text-fg-subtle">Preview does not change the catalog or agent assignments.</p>
         </div>
       )}
 
@@ -1095,21 +1095,20 @@ export function Mcp() {
   };
 
   return (
-    <div className="p-8 max-w-6xl mx-auto">
+    <PageContainer>
       <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-white font-medium text-xl">MCP tools</h1>
-          <p className="text-white/35 text-sm mt-1">Manage MCP connections and the tools assigned to your agents.</p>
+          <h1 className="text-fg font-medium text-xl">MCP tools</h1>
+          <p className="text-fg-muted text-sm mt-1">Manage MCP connections and the tools assigned to your agents.</p>
         </div>
         {canManageTools && !creating && !editing && (
-          <button
-            type="button"
+          <Button
+            variant="primary"
             onClick={() => setCreating(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-surface text-sm font-medium rounded-lg"
           >
             <i className="ti ti-plus" aria-hidden="true" />
-            Add connection
-          </button>
+            Add Connection
+          </Button>
         )}
       </div>
 
@@ -1122,15 +1121,15 @@ export function Mcp() {
       <section className="mb-6 rounded-xl border border-surface-border bg-surface-raised p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
-            <label htmlFor="mcp-agent" className="mb-2 block text-xs uppercase tracking-wide text-white/40">
+            <label htmlFor="mcp-agent" className="mb-2 block text-xs uppercase tracking-wide text-fg-muted">
               Agent for tool assignments
             </label>
             {agentsLoading ? (
-              <p className="text-sm text-white/35">Loading agents…</p>
+              <p className="text-sm text-fg-muted">Loading agents…</p>
             ) : agentsError ? (
-              <p role="alert" className="text-sm text-red-400">Could not load agents. Refresh and try again.</p>
+              <p role="alert" className="text-sm text-danger-fg">Could not load agents. Refresh and try again.</p>
             ) : agents.length === 0 ? (
-              <p className="text-sm text-white/35">Connections and catalog tools can be managed without an agent. Create an agent when you are ready to assign tools.</p>
+              <p className="text-sm text-fg-muted">Connections and catalog tools can be managed without an agent. Create an agent when you are ready to assign tools.</p>
             ) : (
               <select
                 id="mcp-agent"
@@ -1144,7 +1143,7 @@ export function Mcp() {
             )}
           </div>
           {canManageTools && (
-            <button
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={!agentId || isLoading || agentToolsLoading || !!agentsError || !!error}
               onClick={() => setToolSelectionOpen(true)}
@@ -1152,7 +1151,7 @@ export function Mcp() {
             >
               <i className="ti ti-list-check" aria-hidden="true" />
               Choose tools{agentId ? ` · ${assignedMcpToolCount} assigned` : ""}
-            </button>
+            </Button>
           )}
         </div>
       </section>
@@ -1175,9 +1174,9 @@ export function Mcp() {
       )}
 
       {agentId && agentToolsError && (
-        <p role="alert" className="mb-4 text-sm text-red-400">Could not load the selected agent’s tool assignments.</p>
+        <p role="alert" className="mb-4 text-sm text-danger-fg">Could not load the selected agent’s tool assignments.</p>
       )}
-      {agentId && agentToolsLoading && <p className="mb-4 text-xs text-white/30">Loading agent assignments…</p>}
+      {agentId && agentToolsLoading && <p className="mb-4 text-xs text-fg-subtle">Loading agent assignments…</p>}
 
       {toolSelectionOpen && selectedAgent && (
         <McpToolSelectionModal
@@ -1191,32 +1190,32 @@ export function Mcp() {
       )}
 
       {isLoading ? (
-        <p className="text-sm text-white/35">Loading MCP servers…</p>
+        <p className="text-sm text-fg-muted">Loading MCP servers…</p>
       ) : error ? (
-        <p role="alert" className="text-sm text-red-400">Could not load MCP servers. Check your session and try again.</p>
+        <p role="alert" className="text-sm text-danger-fg">Could not load MCP servers. Check your session and try again.</p>
       ) : servers.length === 0 ? (
         <div className="rounded-xl border border-dashed border-surface-border p-10 text-center">
-          <i className="ti ti-plug text-2xl text-white/15" aria-hidden="true" />
-          <h2 className="text-white/60 text-sm font-medium mt-3">No MCP servers connected</h2>
-          <p className="text-white/30 text-xs mt-1">Add a connection to discover and assign MCP tools.</p>
+          <i className="ti ti-plug text-2xl text-fg-subtle" aria-hidden="true" />
+          <h2 className="text-fg-secondary text-sm font-medium mt-3">No MCP servers connected</h2>
+          <p className="text-fg-subtle text-xs mt-1">Add a connection to discover and assign MCP tools.</p>
           {!internalServers.length && (
-            <p className="text-white/25 text-xs mt-3">No platform tools are configured for this organization yet.</p>
+            <p className="text-fg-subtle text-xs mt-3">No platform tools are configured for this organization yet.</p>
           )}
           {canManageTools && !creating && (
-            <button type="button" onClick={() => setCreating(true)} className={`${buttonClass} mt-5 bg-amber-500 text-surface hover:bg-amber-400`}>
+            <Button variant="unstyled" size="none" type="button" onClick={() => setCreating(true)} className={`${buttonClass} mt-5 bg-amber-500 text-surface hover:bg-amber-400`}>
               Set up an MCP connection
-            </button>
+            </Button>
           )}
         </div>
       ) : (
         <div className="space-y-8">
           <section>
             <div className="mb-3">
-              <h2 className="text-white/80 font-medium">Platform tools</h2>
-              <p className="text-white/30 text-xs mt-1">Internal MCP server records managed for this organization.</p>
+              <h2 className="text-fg-secondary font-medium">Platform tools</h2>
+              <p className="text-fg-subtle text-xs mt-1">Internal MCP server records managed for this organization.</p>
             </div>
             {internalServers.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-surface-border p-5 text-sm text-white/35">
+              <div className="rounded-xl border border-dashed border-surface-border p-5 text-sm text-fg-muted">
                 No platform MCP servers are configured. Contact your organization owner to set one up.
               </div>
             ) : (
@@ -1238,11 +1237,11 @@ export function Mcp() {
 
           <section>
             <div className="mb-3">
-              <h2 className="text-white/80 font-medium">Imported MCP tools</h2>
-              <p className="text-white/30 text-xs mt-1">External MCP server connections and their imported tools.</p>
+              <h2 className="text-fg-secondary font-medium">Imported MCP tools</h2>
+              <p className="text-fg-subtle text-xs mt-1">External MCP server connections and their imported tools.</p>
             </div>
             {externalServers.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-surface-border p-5 text-sm text-white/35">
+              <div className="rounded-xl border border-dashed border-surface-border p-5 text-sm text-fg-muted">
                 No external MCP connections yet.
               </div>
             ) : (
@@ -1273,6 +1272,6 @@ export function Mcp() {
           onClose={() => setDeleting(null)}
         />
       )}
-    </div>
+    </PageContainer>
   );
 }

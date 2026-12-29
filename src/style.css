@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./theme/tokens.css";
 
 @layer utilities {
   .scroll-beautiful::-webkit-scrollbar {
@@ -24,14 +25,40 @@
   }
 }
 
+@custom-variant light (&:where([data-theme="light"] *));
+
 @theme {
   --font-display: "Fraunces", serif;
   --font-sans: "DM Sans", sans-serif;
 
-  --color-surface: #09090f;
-  --color-surface-raised: #0f0f1a;
-  --color-surface-border: #1c1c2e;
-
   --color-amber-400: #fbbf24;
   --color-amber-500: #f59e0b;
+}
+
+/* "inline" makes utilities read the --ui-* variable, so they follow the theme */
+@theme inline {
+  --color-app: var(--ui-app);
+  --color-tint: var(--ui-tint);
+  --color-surface: var(--ui-surface);
+  --color-surface-raised: var(--ui-surface-raised);
+  --color-surface-border: var(--ui-border);
+  --color-line: var(--ui-line);
+  --color-line-strong: var(--ui-line-strong);
+  --color-fill: var(--ui-fill);
+  --color-fill-hover: var(--ui-fill-hover);
+  --color-fg: var(--ui-fg);
+  --color-fg-secondary: var(--ui-fg-secondary);
+  --color-fg-muted: var(--ui-fg-muted);
+  --color-fg-subtle: var(--ui-fg-subtle);
+  --color-accent: var(--ui-accent);
+  --color-accent-hover: var(--ui-accent-hover);
+  --color-accent-fg: var(--ui-accent-fg);
+  --color-accent-soft: var(--ui-accent-soft);
+  --color-on-accent: var(--ui-on-accent);
+  --color-danger: var(--ui-danger);
+  --color-danger-fg: var(--ui-danger-fg);
+  --color-danger-soft: var(--ui-danger-soft);
+  --color-success-fg: var(--ui-success-fg);
+  --color-success-soft: var(--ui-success-soft);
+  --color-overlay: var(--ui-overlay);
 }

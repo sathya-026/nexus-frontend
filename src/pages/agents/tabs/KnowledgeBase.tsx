@@ -119,8 +119,8 @@ export function KnowledgeBase() {
 
         {/* ── Section 1: Upload ── */}
         {canEditDocuments && <section>
-          <h2 className="text-white text-sm font-medium mb-1">Upload documents</h2>
-          <p className="text-white/30 text-xs mb-4">
+          <h2 className="text-fg text-sm font-medium mb-1">Upload documents</h2>
+          <p className="text-fg-subtle text-xs mb-4">
             PDF, TXT, and DOCX files are chunked and vector-indexed for RAG retrieval.
           </p>
           <UploadZone uploading={uploading} onFiles={openModal} />
@@ -129,7 +129,7 @@ export function KnowledgeBase() {
           {errors.length > 0 && (
             <div className="mt-3 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20 space-y-1">
               {errors.map((e, i) => (
-                <p key={i} className="text-red-400 text-xs">{e}</p>
+                <p key={i} className="text-danger-fg text-xs">{e}</p>
               ))}
             </div>
           )}
@@ -142,8 +142,8 @@ export function KnowledgeBase() {
         <section>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-white text-sm font-medium">Indexed documents</h2>
-              <p className="text-white/30 text-xs mt-0.5">
+              <h2 className="text-fg text-sm font-medium">Indexed documents</h2>
+              <p className="text-fg-subtle text-xs mt-0.5">
                 {documents.length} {documents.length === 1 ? "document" : "documents"} in knowledge base
               </p>
             </div>

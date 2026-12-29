@@ -1,4 +1,5 @@
 // src/pages/Login.tsx
+import { Button } from "../components/ui/Button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -33,16 +34,16 @@ export function Login() {
     <AuthLayout>
       {/* Heading */}
       <div className="mb-8">
-        <h2 className="font-display text-3xl font-light text-white mb-1">
+        <h2 className="font-display text-3xl font-light text-fg mb-1">
           Welcome back
         </h2>
-        <p className="text-white/40 text-sm">Sign in to your workspace</p>
+        <p className="text-fg-muted text-sm">Sign in to your workspace</p>
       </div>
 
       {/* Server error */}
       {serverError && (
         <div className="mb-5 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20
-                        text-red-400 text-sm">
+                        text-danger-fg text-sm">
           {serverError}
         </div>
       )}
@@ -51,7 +52,7 @@ export function Login() {
 
         {/* Email */}
         <div>
-          <label className="block text-xs text-white/40 mb-1.5 font-medium tracking-wide uppercase">
+          <label className="block text-xs text-fg-muted mb-1.5 font-medium tracking-wide uppercase">
             Email
           </label>
           <input
@@ -60,7 +61,7 @@ export function Login() {
             autoComplete="email"
             placeholder="you@company.com"
             className={`w-full bg-surface-raised border rounded-lg px-4 py-2.5
-                        text-sm text-white placeholder-white/20
+                        text-sm text-fg placeholder-fg-subtle
                         focus:outline-none focus:ring-1 transition-colors
                         ${errors.email
                 ? "border-red-500/50 focus:ring-red-500/30"
@@ -68,13 +69,13 @@ export function Login() {
               }`}
           />
           {errors.email && (
-            <p className="mt-1.5 text-xs text-red-400">{errors.email.message}</p>
+            <p className="mt-1.5 text-xs text-danger-fg">{errors.email.message}</p>
           )}
         </div>
 
         {/* Password */}
         <div>
-          <label className="block text-xs text-white/40 mb-1.5 font-medium tracking-wide uppercase">
+          <label className="block text-xs text-fg-muted mb-1.5 font-medium tracking-wide uppercase">
             Password
           </label>
           <div className="relative">
@@ -84,41 +85,41 @@ export function Login() {
               autoComplete="current-password"
               placeholder="••••••••"
               className={`w-full bg-surface-raised border rounded-lg px-4 py-2.5 pr-10
-                          text-sm text-white placeholder-white/20
+                          text-sm text-fg placeholder-fg-subtle
                           focus:outline-none focus:ring-1 transition-colors
                           ${errors.password
                   ? "border-red-500/50 focus:ring-red-500/30"
                   : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
                 }`}
             />
-            <button
+            <Button variant="unstyled" size="none"
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-secondary
                          focus:outline-none transition-colors"
             >
               {showPassword ? "Hide" : "Show"}
-            </button>
+            </Button>
           </div>
           {errors.password && (
-            <p className="mt-1.5 text-xs text-red-400">{errors.password.message}</p>
+            <p className="mt-1.5 text-xs text-danger-fg">{errors.password.message}</p>
           )}
         </div>
 
         {/* Submit + Links */}
         <div className="pt-2">
-          <button
+          <Button variant="unstyled" size="none"
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-gradient-to-r from-amber-400 to-orange-400 text-black font-medium
+            className="w-full bg-gradient-to-r from-amber-400 to-orange-400 text-on-accent font-medium
                        py-2.5 rounded-lg hover:shadow-lg hover:shadow-amber-400/20
                        disabled:opacity-50 transition-all"
           >
             {isSubmitting ? "Signing in..." : "Sign in"}
-          </button>
+          </Button>
         </div>
 
-        <p className="text-center text-sm text-white/40">
+        <p className="text-center text-sm text-fg-muted">
           Don't have an account?{" "}
           <Link to="/register" className="text-amber-400 hover:text-amber-300 transition-colors">
             Create one

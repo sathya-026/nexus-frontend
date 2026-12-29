@@ -14,28 +14,28 @@ export function AgentWorkspace() {
 
   return (
     <main className="mx-auto max-w-[1600px] space-y-6">
-      <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-amber-400/[0.08] via-surface-raised to-violet-500/[0.05] p-6 sm:p-7">
+      <section className="relative overflow-hidden rounded-2xl border border-tint/[0.08] bg-gradient-to-br from-amber-400/[0.08] via-surface-raised to-violet-500/[0.05] p-6 sm:p-7">
         <div className="pointer-events-none absolute -right-10 -top-20 h-56 w-56 rounded-full bg-amber-400/[0.06] blur-3xl" />
         <div className="relative">
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="max-w-2xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-300/70">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-fg">
                 Agent workspace
               </p>
-              <h2 className="mt-2 text-xl font-medium text-white sm:text-2xl">
+              <h2 className="mt-2 text-xl font-medium text-fg sm:text-2xl">
                 Configure, test, and launch {agent.name}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-white/45">
+              <p className="mt-2 text-sm leading-relaxed text-fg-muted">
                 Manage the knowledge and tools your agent uses, preview its responses, and copy the embed code—all from one place.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1.5 text-xs text-white/55">
-                <i className="ti ti-brain mr-1.5 text-amber-300/70" aria-hidden="true" />
+              <span className="rounded-full border border-tint/10 bg-tint/5 px-3 py-1.5 text-xs text-fg-secondary">
+                <i className="ti ti-brain mr-1.5 text-accent-fg" aria-hidden="true" />
                 {(agent.llmProvider || "openai").toUpperCase()} · {agent.llmModel || "Model"}
               </span>
-              <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1.5 text-xs text-white/55">
-                <i className="ti ti-lock mr-1.5 text-violet-300/70" aria-hidden="true" />
+              <span className="rounded-full border border-tint/10 bg-tint/5 px-3 py-1.5 text-xs text-fg-secondary">
+                <i className="ti ti-lock mr-1.5 text-violet-300/70 light:text-violet-700" aria-hidden="true" />
                 {agent.accessType === "public" ? "Public access" : "Private access"}
               </span>
             </div>

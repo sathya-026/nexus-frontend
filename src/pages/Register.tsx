@@ -1,41 +1,13 @@
 // src/pages/Register.tsx
+import { Button } from "../components/ui/Button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { AuthLayout } from "../components/auth/AuthLayout";
+import { Field, Input } from "../components/ui/Field";
 import { authSchemas, type RegisterFormData } from "../types/schemas";
-
-// Reusable field component — keeps the form JSX clean
-function Field({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <label className="block text-xs text-white/40 mb-1.5 font-medium tracking-wide uppercase">
-        {label}
-      </label>
-      {children}
-      {error && <p className="mt-1.5 text-xs text-red-400">{error}</p>}
-    </div>
-  );
-}
-
-const inputClass = (hasError: boolean) =>
-  `w-full bg-surface-raised border rounded-lg px-4 py-2.5
-   text-sm text-white placeholder-white/20
-   focus:outline-none focus:ring-1 transition-colors
-   ${hasError
-    ? "border-red-500/50 focus:ring-red-500/30"
-    : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
-  }`;
 
 export function Register() {
   const navigate = useNavigate();
@@ -66,17 +38,17 @@ export function Register() {
   return (
     <AuthLayout>
       {/* Heading */}
-      <div className="mb-8 bg-[#000000]">
-        <h2 className="font-display text-3xl font-light text-white mb-1">
+      <div className="mb-8">
+        <h2 className="font-display text-3xl font-light text-fg mb-1">
           Create your workspace
         </h2>
-        <p className="text-white/40 text-sm">Deploy your first agent in minutes</p>
+        <p className="text-fg-muted text-sm">Deploy your first agent in minutes</p>
       </div>
 
       {/* Server error */}
       {serverError && (
         <div className="mb-5 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20
-                        text-red-400 text-sm">
+                        text-danger-fg text-sm">
           {serverError}
         </div>
       )}
@@ -84,67 +56,68 @@ export function Register() {
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
 
         <Field label="Organisation name" error={errors.name?.message}>
-          <input
+          <Input
             {...register("name")}
             type="text"
             autoComplete="organization"
             placeholder="Acme Corp"
-            className={inputClass(!!errors.name)}
+            aria-invalid={!!errors.name}
           />
         </Field>
 
         <Field label="Email" error={errors.email?.message}>
-          <input
+          <Input
             {...register("email")}
             type="email"
             autoComplete="email"
             placeholder="you@company.com"
-            className={inputClass(!!errors.email)}
+            aria-invalid={!!errors.email}
           />
         </Field>
 
         <Field label="Password" error={errors.password?.message}>
           <div className="relative">
-            <input
+            <Input
               {...register("password")}
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               placeholder="••••••••"
-              className={`${inputClass(!!errors.password)} pr-10`}
+              aria-invalid={!!errors.password}
+              className="pr-10"
             />
-            <button
+            <Button variant="unstyled" size="none"
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-fg-subtle hover:text-fg-secondary"
             >
               {showPassword ? "Hide" : "Show"}
-            </button>
+            </Button>
           </div>
         </Field>
 
         <Field label="Confirm password" error={errors.confirmPassword?.message}>
-          <input
+          <Input
             {...register("confirmPassword")}
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             placeholder="••••••••"
-            className={inputClass(!!errors.confirmPassword)}
+            aria-invalid={!!errors.confirmPassword}
           />
         </Field>
 
         <div className="pt-2">
-          <button
+          <Button variant="unstyled" size="none"
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-gradient-to-r from-amber-400 to-orange-400 text-black font-medium
+            className="w-full bg-gradient-to-r from-amber-400 to-orange-400 text-on-accent font-medium
                        py-2.5 rounded-lg hover:shadow-lg hover:shadow-amber-400/20
                        disabled:opacity-50 transition-all"
           >
             {isSubmitting ? "Creating account..." : "Create account"}
-          </button>
+          </Button>
         </div>
 
-        <p className="text-center text-sm text-white/40">
+        <p className="text-center text-sm text-fg-muted">
           Already have an account?{" "}
           <Link to="/login" className="text-amber-400 hover:text-amber-300 transition-colors">
             Sign in

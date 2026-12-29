@@ -3,6 +3,15 @@
 
 <head>
   <meta charset="UTF-8" />
+  <!-- Sets the theme before first paint. Keep in sync with src/theme/theme.ts -->
+  <script>
+    (function () {
+      var p = "dark";
+      try { p = localStorage.getItem("nexus-theme") || "dark"; } catch (e) {}
+      var light = p === "light" || (p === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+      document.documentElement.dataset.theme = light ? "light" : "dark";
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link href="/src/style.css" rel="stylesheet">

@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import React, {
   createContext,
   useCallback,
@@ -71,25 +72,25 @@ const ICONS: Record<ToastVariant, React.ReactNode> = {
 
 const TOKENS: Record<ToastVariant, { bg: string; border: string; icon: string; bar: string }> = {
   success: {
-    bg: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(12, 14, 20, 0.96))',
+    bg: 'linear-gradient(135deg, rgba(16, 185, 129, 0.1), var(--toast-base))',
     border: 'rgba(16, 185, 129, 0.28)',
     icon: '#10b981',
     bar: '#10b981',
   },
   error: {
-    bg: 'linear-gradient(135deg, rgba(244, 63, 94, 0.1), rgba(12, 14, 20, 0.96))',
+    bg: 'linear-gradient(135deg, rgba(244, 63, 94, 0.1), var(--toast-base))',
     border: 'rgba(244, 63, 94, 0.28)',
     icon: '#f43f5e',
     bar: '#f43f5e',
   },
   warning: {
-    bg: 'linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(12, 14, 20, 0.96))',
+    bg: 'linear-gradient(135deg, rgba(245, 158, 11, 0.1), var(--toast-base))',
     border: 'rgba(245, 158, 11, 0.28)',
     icon: '#f59e0b',
     bar: '#f59e0b',
   },
   info: {
-    bg: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(12, 14, 20, 0.96))',
+    bg: 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), var(--toast-base))',
     border: 'rgba(59, 130, 246, 0.28)',
     icon: '#3b82f6',
     bar: '#3b82f6',
@@ -146,7 +147,7 @@ function ToastItemComponent({ toast, onRemove }: ToastItemProps) {
         )}
       </div>
 
-      <button
+      <Button variant="unstyled" size="none"
         className="toast-close"
         onClick={dismiss}
         aria-label="Dismiss notification"
@@ -156,7 +157,7 @@ function ToastItemComponent({ toast, onRemove }: ToastItemProps) {
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
         </svg>
-      </button>
+      </Button>
 
       {/* Progress bar that shrinks over the toast's lifetime */}
       {toast.duration > 0 && (

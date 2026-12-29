@@ -1,4 +1,5 @@
 // src/pages/analytics/Analytics.tsx
+import { Button } from "../../components/ui/Button";
 import { useState } from "react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -7,6 +8,7 @@ import {
 import { useAgents } from "../../hooks/useAgents";
 import { useAnalyticsSummary } from "../../hooks/useAnalytics";
 import type { DailyVolume } from "../../types";
+import { PageContainer } from "../../components/layout/PageContainer";
 
 // ── Constants ───────────────────────────────────────────────────────────────
 
@@ -31,13 +33,13 @@ function StatCard({
 }) {
   return (
     <div className="bg-surface-raised border border-surface-border rounded-xl p-5">
-      <p className="text-white/30 text-xs uppercase tracking-wider font-medium mb-2">
+      <p className="text-fg-muted text-xs uppercase tracking-wider font-medium mb-2">
         {label}
       </p>
-      <p className={`text-2xl font-light ${accent ? "text-amber-400" : "text-white"}`}>
+      <p className={`text-2xl font-light ${accent ? "text-accent-fg" : "text-fg"}`}>
         {value}
       </p>
-      {sub && <p className="text-white/25 text-xs mt-1">{sub}</p>}
+      {sub && <p className="text-fg-subtle text-xs mt-1">{sub}</p>}
     </div>
   );
 }
@@ -51,12 +53,12 @@ const CustomTooltip = ({
 }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#131320] border border-surface-border rounded-lg px-3 py-2.5
+    <div className="bg-surface-raised border border-surface-border rounded-lg px-3 py-2.5
                     text-xs shadow-xl">
-      <p className="text-white/40 mb-1.5">{label}</p>
+      <p className="text-fg-muted mb-1.5">{label}</p>
       {payload.map((p) => (
         <p key={p.name} style={{ color: p.color }}>
-          {p.name}: <span className="text-white">{p.value?.toLocaleString()}</span>
+          {p.name}: <span className="text-fg">{p.value?.toLocaleString()}</span>
         </p>
       ))}
     </div>
@@ -74,15 +76,15 @@ function SkeletonStat() {
   return (
     <div className="bg-surface-raised border border-surface-border rounded-xl p-5
                     animate-pulse space-y-2">
-      <div className="h-3 bg-white/5 rounded w-24" />
-      <div className="h-7 bg-white/5 rounded w-16" />
+      <div className="h-3 bg-tint/5 rounded w-24" />
+      <div className="h-7 bg-tint/5 rounded w-16" />
     </div>
   );
 }
 
 function EmptyChart({ message }: { message: string }) {
   return (
-    <div className="flex items-center justify-center h-48 text-white/20 text-sm">
+    <div className="flex items-center justify-center h-48 text-fg-subtle text-sm">
       {message}
     </div>
   );
@@ -132,13 +134,13 @@ export function Analytics() {
   }));
 
   return (
-    <div className="p-8">
+    <PageContainer>
 
       {/* ── Page header ───────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-white font-medium text-xl">Analytics</h1>
-          <p className="text-white/30 text-sm mt-0.5">
+          <h1 className="text-fg font-medium text-xl">Analytics</h1>
+          <p className="text-fg-muted text-sm mt-0.5">
             Conversation volume, token usage, and retrieval performance.
           </p>
         </div>
@@ -148,7 +150,7 @@ export function Analytics() {
           <select
             value={resolvedAgentId}
             onChange={(e) => setAgentId(e.target.value)}
-            className="bg-surface-raised border border-surface-border text-white/60
+            className="bg-surface-raised border border-surface-border text-fg-secondary
                        text-sm rounded-lg px-3 py-2 focus:outline-none
                        focus:border-amber-400/40 transition-colors cursor-pointer"
           >
@@ -161,16 +163,16 @@ export function Analytics() {
           <div className="flex items-center bg-surface-raised border border-surface-border
                           rounded-lg overflow-hidden">
             {RANGES.map((r) => (
-              <button
+              <Button variant="unstyled" size="none"
                 key={r.value}
                 onClick={() => setDays(r.value)}
                 className={`px-3 py-2 text-xs transition-colors ${days === r.value
                     ? "bg-amber-500/15 text-amber-400"
-                    : "text-white/30 hover:text-white/55"
+                    : "text-fg-muted hover:text-fg-secondary"
                   }`}
               >
                 {r.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -178,7 +180,7 @@ export function Analytics() {
 
       {isError && (
         <div className="mb-6 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/20
-                        text-red-400 text-sm">
+                        text-danger-fg text-sm">
           Failed to load analytics. Please try again.
         </div>
       )}
@@ -226,7 +228,7 @@ export function Analytics() {
 
         {/* Conversation volume */}
         <div className="bg-surface-raised border border-surface-border rounded-xl p-5">
-          <h2 className="text-white/60 text-xs font-medium uppercase tracking-wider mb-5">
+          <h2 className="text-fg-secondary text-xs font-medium uppercase tracking-wider mb-5">
             Conversation volume
           </h2>
           {isLoading ? (
@@ -242,16 +244,16 @@ export function Analytics() {
                     <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--ui-line)" />
                 <XAxis
                   dataKey="date"
-                  tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 11 }}
+                  tick={{ fill: "var(--ui-fg-subtle)", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   interval="preserveStartEnd"
                 />
                 <YAxis
-                  tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 11 }}
+                  tick={{ fill: "var(--ui-fg-subtle)", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   allowDecimals={false}
@@ -274,7 +276,7 @@ export function Analytics() {
 
         {/* Daily token usage */}
         <div className="bg-surface-raised border border-surface-border rounded-xl p-5">
-          <h2 className="text-white/60 text-xs font-medium uppercase tracking-wider mb-5">
+          <h2 className="text-fg-secondary text-xs font-medium uppercase tracking-wider mb-5">
             Daily token usage
           </h2>
           {isLoading ? (
@@ -284,16 +286,16 @@ export function Analytics() {
           ) : (
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={chartData} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--ui-line)" />
                 <XAxis
                   dataKey="date"
-                  tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 11 }}
+                  tick={{ fill: "var(--ui-fg-subtle)", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   interval="preserveStartEnd"
                 />
                 <YAxis
-                  tick={{ fill: "rgba(255,255,255,0.25)", fontSize: 11 }}
+                  tick={{ fill: "var(--ui-fg-subtle)", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => fmtTokens(v)}
@@ -319,6 +321,6 @@ export function Analytics() {
         </div>
 
       </div>
-    </div>
+    </PageContainer>
   );
 }

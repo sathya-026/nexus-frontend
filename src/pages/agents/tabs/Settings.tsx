@@ -1,4 +1,5 @@
 // src/pages/agents/tabs/Settings.tsx
+import { Button } from "../../../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -13,19 +14,19 @@ import { useToast } from "../../../hooks/useToast";
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <label className="block text-xs text-white/40 mb-1.5 font-medium uppercase tracking-wider">
+    <label className="block text-xs text-fg-muted mb-1.5 font-medium uppercase tracking-wider">
       {children}
     </label>
   );
 }
 
 function FieldError({ children }: { children: React.ReactNode }) {
-  return <p className="text-red-400 text-xs mt-1.5">{children}</p>;
+  return <p className="text-danger-fg text-xs mt-1.5">{children}</p>;
 }
 
 function inputCls(err: boolean) {
-  return `w-full bg-[#0c0c18] border rounded-lg px-4 py-2.5 text-sm text-white
-          placeholder-white/15 focus:outline-none focus:ring-1 transition-colors
+  return `w-full bg-app border rounded-lg px-4 py-2.5 text-sm text-fg
+          placeholder-fg-subtle focus:outline-none focus:ring-1 transition-colors
           ${err
       ? "border-red-500/40 focus:ring-red-500/20"
       : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
@@ -34,7 +35,7 @@ function inputCls(err: boolean) {
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-[11px] font-medium uppercase tracking-widest text-white/30 mb-5">
+    <h2 className="text-[11px] font-medium uppercase tracking-widest text-fg-subtle mb-5">
       {children}
     </h2>
   );
@@ -56,8 +57,8 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 const ic = (err: boolean) =>
-  `w-full bg-[#0c0c18] border rounded-lg px-4 py-2.5 text-sm text-white
-   placeholder-white/15 focus:outline-none focus:ring-1 transition-colors
+  `w-full bg-app border rounded-lg px-4 py-2.5 text-sm text-fg
+   placeholder-fg-subtle focus:outline-none focus:ring-1 transition-colors
    ${err ? "border-red-500/40 focus:ring-red-500/20"
     : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"}`;
 
@@ -142,7 +143,7 @@ export function Settings({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -152,21 +153,21 @@ export function Settings({
         role="dialog"
         aria-modal="true"
         aria-labelledby="agent-settings-title"
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11111d] shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
       >
-        <header className="flex items-center justify-between border-b border-white/[0.07] px-6 py-4">
+        <header className="flex items-center justify-between border-b border-tint/[0.07] px-6 py-4">
           <div>
-            <h2 id="agent-settings-title" className="text-base font-medium text-white">Agent settings</h2>
-            <p className="mt-1 text-xs text-white/35">Manage identity, model, widget appearance, and security.</p>
+            <h2 id="agent-settings-title" className="text-base font-medium text-fg">Agent settings</h2>
+            <p className="mt-1 text-xs text-fg-muted">Manage identity, model, widget appearance, and security.</p>
           </div>
-          <button
+          <Button variant="unstyled" size="none"
             type="button"
             aria-label="Close agent settings"
             onClick={onClose}
-            className="rounded-lg p-2 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80"
+            className="rounded-lg p-2 text-fg-muted transition-colors hover:bg-tint/5 hover:text-fg"
           >
             <i className="ti ti-x" aria-hidden="true" />
-          </button>
+          </Button>
         </header>
 
         <div className="min-h-0 overflow-y-auto p-5 sm:p-6">
@@ -179,15 +180,15 @@ export function Settings({
           <div className="space-y-5">
 
             <div>
-              <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">
+              <label className="block text-xs text-fg-muted mb-1.5 uppercase tracking-wider font-medium">
                 Agent name
               </label>
               <input {...register("name")} className={ic(!!errors.name)} />
-              {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
+              {errors.name && <p className="mt-1 text-xs text-danger-fg">{errors.name.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">
+              <label className="block text-xs text-fg-muted mb-1.5 uppercase tracking-wider font-medium">
                 System prompt
               </label>
               <textarea
@@ -196,7 +197,7 @@ export function Settings({
                 className={`${ic(!!errors.systemPrompt)} resize-none`}
               />
               {errors.systemPrompt && (
-                <p className="mt-1 text-xs text-red-400">{errors.systemPrompt.message}</p>
+                <p className="mt-1 text-xs text-danger-fg">{errors.systemPrompt.message}</p>
               )}
             </div>
 
@@ -211,20 +212,20 @@ export function Settings({
                 <option value="private">Private</option>
                 <option value="public">Public</option>
               </select>
-              {errors.accessType && <p className="mt-1 text-xs text-red-400">{errors.accessType.message}</p>}
+              {errors.accessType && <p className="mt-1 text-xs text-danger-fg">{errors.accessType.message}</p>}
 
             </div>
 
             {/* Active toggle */}
             <label className="flex items-center gap-3 cursor-pointer">
               <input {...register("isActive")} type="checkbox" className="sr-only peer" />
-              <div className="w-9 h-5 bg-white/10 peer-checked:bg-amber-500 rounded-full relative
+              <div className="w-9 h-5 bg-tint/10 peer-checked:bg-amber-500 rounded-full relative
                               transition-colors after:content-[''] after:absolute after:top-0.5
                               after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full
                               after:transition-transform peer-checked:after:translate-x-4" />
               <div>
-                <span className="text-sm text-white/60">Active</span>
-                <p className="text-white/25 text-xs">
+                <span className="text-sm text-fg-secondary">Active</span>
+                <p className="text-fg-subtle text-xs">
                   Inactive agents reject all widget requests.
                 </p>
               </div>
@@ -280,7 +281,7 @@ export function Settings({
           <div className="space-y-5">
 
             <div>
-              <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">
+              <label className="block text-xs text-fg-muted mb-1.5 uppercase tracking-wider font-medium">
                 Welcome message
               </label>
               <input {...register("welcomeMessage")} className={ic(!!errors.welcomeMessage)} />
@@ -288,21 +289,21 @@ export function Settings({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">
+                <label className="block text-xs text-fg-muted mb-1.5 uppercase tracking-wider font-medium">
                   Accent colour
                 </label>
                 <div className="flex items-center gap-3 rounded-lg px-3 py-2 border
-                                bg-[#0c0c18] border-surface-border">
+                                bg-app border-surface-border">
                   <input
                     {...register("primaryColor")}
                     type="color"
                     className="h-7 w-7 rounded cursor-pointer border-0 bg-transparent p-0 shrink-0"
                   />
-                  <span className="text-sm text-white/40 font-mono">{watchedColor}</span>
+                  <span className="text-sm text-fg-muted font-mono">{watchedColor}</span>
                 </div>
               </div>
               <div>
-                <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">
+                <label className="block text-xs text-fg-muted mb-1.5 uppercase tracking-wider font-medium">
                   Position
                 </label>
                 <select {...register("position")} className={`${ic(false)} cursor-pointer`}>
@@ -321,9 +322,9 @@ export function Settings({
         <section>
           <SectionHeading>Security</SectionHeading>
           <div>
-            <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">
+            <label className="block text-xs text-fg-muted mb-1.5 uppercase tracking-wider font-medium">
               Allowed domains
-              <span className="ml-1.5 normal-case tracking-normal text-white/20 font-normal">
+              <span className="ml-1.5 normal-case tracking-normal text-fg-subtle font-normal">
                 — optional
               </span>
             </label>
@@ -332,14 +333,14 @@ export function Settings({
               placeholder="acme.com, app.acme.com"
               className={ic(false)}
             />
-            <p className="text-white/20 text-xs mt-1.5">
+            <p className="text-fg-subtle text-xs mt-1.5">
               Leave empty to allow all origins.
             </p>
           </div>
         </section>
 
         <div className="flex items-center justify-end gap-3 pt-2">
-          <button
+          <Button variant="unstyled" size="none"
             type="submit"
             disabled={isSubmitting || !isDirty}
             className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400
@@ -347,7 +348,7 @@ export function Settings({
                        rounded-lg transition-colors disabled:cursor-not-allowed"
           >
             {isSubmitting ? "Saving…" : "Save changes"}
-          </button>
+          </Button>
         </div>
 
             </form>
@@ -358,22 +359,22 @@ export function Settings({
               <div className="flex items-center justify-between p-4 rounded-xl
                         border border-red-500/15 bg-red-500/5">
                 <div>
-                  <p className="text-white/60 text-sm font-medium">Delete this agent</p>
-                  <p className="text-white/25 text-xs mt-0.5">
+                  <p className="text-fg-secondary text-sm font-medium">Delete this agent</p>
+                  <p className="text-fg-subtle text-xs mt-0.5">
                     Permanently removes all documents, tools, and conversation history.
                   </p>
                 </div>
-                <button
+                <Button variant="unstyled" size="none"
                   type="button"
                   onClick={handleDelete}
-                  className="shrink-0 ml-4 px-4 py-2 border border-red-500/30 text-red-400
+                  className="shrink-0 ml-4 px-4 py-2 border border-red-500/30 text-danger-fg
                        hover:bg-red-500/10 text-sm rounded-lg transition-colors"
                 >
                   Delete agent
-                </button>
+                </Button>
               </div>
               {deleteErr && (
-                <p className="mt-3 text-xs text-red-400">{deleteErr}</p>
+                <p className="mt-3 text-xs text-danger-fg">{deleteErr}</p>
               )}
             </div>
           </div>

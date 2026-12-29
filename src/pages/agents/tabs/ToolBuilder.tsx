@@ -1,4 +1,5 @@
 // src/pages/agents/tabs/ToolBuilder.tsx
+import { Button } from "../../../components/ui/Button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -33,8 +34,8 @@ const DEFAULT_PARAMS = JSON.stringify(
 // ── Shared form primitives ──────────────────────────────────────────────────
 
 const ic = (err: boolean) =>
-  `w-full bg-[#0c0c18] border rounded-lg px-3 py-2 text-sm text-white
-   placeholder-white/15 focus:outline-none focus:ring-1 transition-colors
+  `w-full bg-app border rounded-lg px-3 py-2 text-sm text-fg
+   placeholder-fg-subtle focus:outline-none focus:ring-1 transition-colors
    ${err
     ? "border-red-500/40 focus:ring-red-500/20"
     : "border-surface-border focus:border-amber-400/40 focus:ring-amber-400/20"
@@ -42,14 +43,14 @@ const ic = (err: boolean) =>
 
 function FLabel({ children }: { children: React.ReactNode }) {
   return (
-    <label className="block text-xs text-white/35 mb-1.5 uppercase tracking-wider font-medium">
+    <label className="block text-xs text-fg-muted mb-1.5 uppercase tracking-wider font-medium">
       {children}
     </label>
   );
 }
 
 function FError({ children }: { children: React.ReactNode }) {
-  return <p className="mt-1 text-xs text-red-400">{children}</p>;
+  return <p className="mt-1 text-xs text-danger-fg">{children}</p>;
 }
 
 function ToolFormModal({
@@ -71,7 +72,7 @@ function ToolFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -81,25 +82,25 @@ function ToolFormModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="http-tool-modal-title"
-        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11111d] shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-tint/10 bg-surface-raised shadow-2xl"
       >
-        <header className="flex items-center justify-between border-b border-white/[0.07] px-6 py-4">
+        <header className="flex items-center justify-between border-b border-tint/[0.07] px-6 py-4">
           <div>
-            <h2 id="http-tool-modal-title" className="text-base font-medium text-white">
+            <h2 id="http-tool-modal-title" className="text-base font-medium text-fg">
               {editing ? "Edit HTTP tool" : "Add HTTP endpoint"}
             </h2>
-            <p className="mt-1 text-xs text-white/35">
+            <p className="mt-1 text-xs text-fg-muted">
               Configure the endpoint and parameters this agent can call.
             </p>
           </div>
-          <button
+          <Button variant="unstyled" size="none"
             type="button"
             aria-label="Close HTTP tool form"
             onClick={onClose}
-            className="rounded-lg p-2 text-white/40 transition-colors hover:bg-white/5 hover:text-white/80"
+            className="rounded-lg p-2 text-fg-muted transition-colors hover:bg-tint/5 hover:text-fg"
           >
             <i className="ti ti-x" aria-hidden="true" />
-          </button>
+          </Button>
         </header>
         <div className="min-h-0 overflow-y-auto p-5 sm:p-6">{children}</div>
       </section>
@@ -243,16 +244,16 @@ function ToolForm({
         <div>
           <div className="flex items-center justify-between mb-2">
             <FLabel>Headers</FLabel>
-            <button
+            <Button variant="unstyled" size="none"
               type="button"
               onClick={() => append({ key: "", value: "" })}
-              className="text-xs text-amber-400/70 hover:text-amber-400 transition-colors"
+              className="text-xs text-accent-fg hover:text-accent-fg transition-colors"
             >
               + Add header
-            </button>
+            </Button>
           </div>
           {fields.length === 0 && (
-            <p className="text-white/20 text-xs">
+            <p className="text-fg-subtle text-xs">
               No headers. Values are encrypted at rest.
             </p>
           )}
@@ -270,14 +271,14 @@ function ToolForm({
                   className={ic(false)}
                   type="password"
                 />
-                <button
+                <Button variant="unstyled" size="none"
                   type="button"
                   onClick={() => remove(i)}
-                  className="p-2 text-white/20 hover:text-red-400 hover:bg-red-500/10
+                  className="p-2 text-fg-subtle hover:text-danger-fg hover:bg-red-500/10
                            rounded-lg transition-colors"
                 >
                   <i className="ti ti-x text-sm" aria-hidden="true" />
-                </button>
+                </Button>
               </div>
             ))}
           </div>
@@ -286,7 +287,7 @@ function ToolForm({
       {/* Parameters schema */}
       <div>
         <FLabel>Parameters schema (JSON Schema)</FLabel>
-        <p className="text-white/20 text-xs mb-2">
+        <p className="text-fg-subtle text-xs mb-2">
           Passed to the LLM as the function's parameter definition.
         </p>
         <textarea
@@ -301,32 +302,32 @@ function ToolForm({
       {/* Active toggle */}
       <label className="flex items-center gap-3 cursor-pointer">
         <input {...register("isActive")} type="checkbox" className="sr-only peer" />
-        <div className="w-9 h-5 bg-white/10 peer-checked:bg-amber-500 rounded-full
+        <div className="w-9 h-5 bg-tint/10 peer-checked:bg-amber-500 rounded-full
                         relative transition-colors after:content-[''] after:absolute
                         after:top-0.5 after:left-0.5 after:w-4 after:h-4
                         after:bg-white after:rounded-full after:transition-transform
                         peer-checked:after:translate-x-4" />
-        <span className="text-sm text-white/50">Active</span>
+        <span className="text-sm text-fg-muted">Active</span>
       </label>
 
       {/* Actions */}
       <div className="flex gap-3 pt-1">
-        <button
+        <Button variant="unstyled" size="none"
           type="button"
           onClick={onDone}
-          className="px-4 py-2 text-sm text-white/35 hover:text-white/60
-                     hover:bg-white/5 rounded-lg transition-colors"
+          className="px-4 py-2 text-sm text-fg-muted hover:text-fg-secondary
+                     hover:bg-tint/5 rounded-lg transition-colors"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button variant="unstyled" size="none"
           type="submit"
           disabled={isSubmitting}
           className="px-4 py-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50
                      text-surface text-sm font-medium rounded-lg transition-colors"
         >
           {isSubmitting ? "Saving…" : editing ? "Save changes" : "Create tool"}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -369,19 +370,19 @@ export function ToolBuilder() {
         className="flex items-center gap-3 rounded-lg border border-surface-border bg-surface-raised px-4 py-3"
       >
         <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
-          isPlatform ? "bg-violet-400/10 text-violet-200/75" : "bg-sky-400/10 text-sky-200/75"
+          isPlatform ? "bg-violet-400/10 text-violet-200/75 light:text-violet-700" : "bg-sky-400/10 text-sky-200/75 light:text-sky-700"
         }`}>
           {isPlatform ? "PLATFORM" : "MCP"}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-sm text-white/75">{tool.name}</p>
-          <p className="mt-0.5 truncate text-xs text-white/30">
+          <p className="font-mono text-sm text-fg">{tool.name}</p>
+          <p className="mt-0.5 truncate text-xs text-fg-subtle">
             {sourceName || (isPlatform ? "Platform tools" : "Imported MCP")}
             {(tool.descriptionOverride || tool.description) && ` · ${tool.descriptionOverride || tool.description}`}
           </p>
         </div>
         <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-          isActive ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-white/25"
+          isActive ? "bg-emerald-500/10 text-success-fg" : "bg-tint/5 text-fg-subtle"
         }`}>
           {isActive ? "Active" : "Inactive"}
         </span>
@@ -398,22 +399,22 @@ export function ToolBuilder() {
       }
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col">
-          <h2 className="text-white text-base font-medium">Tools</h2>
-          <p className="text-white/30 text-sm mt-0.5">
+          <h2 className="text-fg text-base font-medium">Tools</h2>
+          <p className="text-fg-subtle text-sm mt-0.5">
             HTTP endpoints and MCP tools available to this agent.
           </p>
         </div>
         {canManageTools && (
           <div className="flex flex-wrap justify-end gap-2">
-            <button
+            <Button variant="unstyled" size="none"
               type="button"
               onClick={openCreate}
-              className="flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/5"
+              className="flex items-center gap-2 rounded-lg border border-tint/10 px-4 py-2 text-sm font-medium text-fg-secondary transition-colors hover:bg-tint/5"
             >
               <i className="ti ti-plus text-sm" aria-hidden="true" />
               Add HTTP tool
-            </button>
-            <button
+            </Button>
+            <Button variant="unstyled" size="none"
               type="button"
               disabled={mcpServersLoading || !!mcpServersError}
               onClick={() => setMcpPickerOpen(true)}
@@ -421,18 +422,18 @@ export function ToolBuilder() {
             >
               <i className="ti ti-plug-connected text-sm" aria-hidden="true" />
               Add MCP tools
-            </button>
+            </Button>
           </div>
         )}
       </div>
 
       {!canManageTools && (
-        <p className="rounded-lg border border-amber-500/15 bg-amber-500/[0.04] p-3 text-xs text-amber-200/70">
+        <p className="rounded-lg border border-amber-500/15 bg-amber-500/[0.04] p-3 text-xs text-accent-fg">
           You can view the tools assigned to this agent, but only admins and owners can add or edit tools.
         </p>
       )}
       {mcpServersError && canManageTools && (
-        <p role="alert" className="rounded-lg border border-red-500/15 bg-red-500/[0.04] p-3 text-xs text-red-400">
+        <p role="alert" className="rounded-lg border border-red-500/15 bg-red-500/[0.04] p-3 text-xs text-danger-fg">
           Could not load MCP connections. Refresh the page before adding MCP tools.
         </p>
       )}
@@ -445,14 +446,14 @@ export function ToolBuilder() {
           ))}
         </div>
       ) : agentToolsError ? (
-        <p role="alert" className="rounded-lg border border-red-500/15 bg-red-500/[0.04] p-4 text-sm text-red-400">
+        <p role="alert" className="rounded-lg border border-red-500/15 bg-red-500/[0.04] p-4 text-sm text-danger-fg">
           Could not load this agent’s assigned MCP tools.
         </p>
       ) : !hasTools ? (
         <div className="border border-dashed border-surface-border rounded-xl p-12 text-center">
-          <i className="ti ti-plug text-2xl text-white/10 block mb-3" aria-hidden="true" />
-          <p className="text-white/30 text-sm">No tools configured</p>
-          <p className="text-white/15 text-xs mt-1">
+          <i className="ti ti-plug text-2xl text-fg-subtle block mb-3" aria-hidden="true" />
+          <p className="text-fg-subtle text-sm">No tools configured</p>
+          <p className="text-fg-subtle text-xs mt-1">
             Add an HTTP endpoint or choose platform and imported MCP tools.
           </p>
         </div>
@@ -460,45 +461,45 @@ export function ToolBuilder() {
         <div className="space-y-6">
           {httpTools.length > 0 && (
             <section className="space-y-2">
-              <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-white/35">HTTP endpoints</h3>
+              <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-fg-muted">HTTP endpoints</h3>
               {httpTools.map((tool) => (
                 <div
                   key={tool.id}
                   className="flex items-center gap-3 rounded-lg border border-surface-border bg-surface-raised px-4 py-3"
                 >
-                  <span className="shrink-0 rounded bg-white/5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-white/35">
+                  <span className="shrink-0 rounded bg-tint/5 px-1.5 py-0.5 text-[10px] font-mono font-medium text-fg-muted">
                     {tool.httpMethod}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-mono text-sm text-white/75">{tool.name}</p>
-                    <p className="mt-0.5 truncate text-xs text-white/30">{tool.endpointUrl}</p>
+                    <p className="font-mono text-sm text-fg">{tool.name}</p>
+                    <p className="mt-0.5 truncate text-xs text-fg-subtle">{tool.endpointUrl}</p>
                   </div>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-                    tool.isActive ? "bg-emerald-500/10 text-emerald-400" : "bg-white/5 text-white/25"
+                    tool.isActive ? "bg-emerald-500/10 text-success-fg" : "bg-tint/5 text-fg-subtle"
                   }`}>
                     {tool.isActive ? "Active" : "Inactive"}
                   </span>
                   {canManageTools && (
                     <div className="flex shrink-0 items-center gap-1">
-                      <button
+                      <Button variant="unstyled" size="none"
                         type="button"
                         onClick={() => openEdit(tool)}
-                        className="rounded-lg p-1.5 text-white/25 transition-colors hover:bg-white/5 hover:text-white/70"
+                        className="rounded-lg p-1.5 text-fg-subtle transition-colors hover:bg-tint/5 hover:text-fg-secondary"
                         aria-label={`Edit ${tool.name}`}
                       >
                         <i className="ti ti-edit text-sm" aria-hidden="true" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="unstyled" size="none"
                         type="button"
                         onClick={() => {
                           if (window.confirm(`Delete tool "${tool.name}"?`))
                             deleteTool.mutate(tool.id);
                         }}
-                        className="rounded-lg p-1.5 text-white/25 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                        className="rounded-lg p-1.5 text-fg-subtle transition-colors hover:bg-red-500/10 hover:text-danger-fg"
                         aria-label={`Delete ${tool.name}`}
                       >
                         <i className="ti ti-trash text-sm" aria-hidden="true" />
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -508,13 +509,13 @@ export function ToolBuilder() {
 
           {assignedPlatformTools.length > 0 && (
             <section className="space-y-2">
-              <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-white/35">Platform tools</h3>
+              <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-fg-muted">Platform tools</h3>
               {assignedPlatformTools.map(renderMcpTool)}
             </section>
           )}
           {assignedImportedTools.length > 0 && (
             <section className="space-y-2">
-              <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-white/35">Imported MCP tools</h3>
+              <h3 className="px-1 text-xs font-medium uppercase tracking-wide text-fg-muted">Imported MCP tools</h3>
               {assignedImportedTools.map(renderMcpTool)}
             </section>
           )}

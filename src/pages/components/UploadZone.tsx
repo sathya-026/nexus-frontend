@@ -22,7 +22,7 @@ export function UploadZone({ uploading, onFiles }: Props) {
       className={`relative rounded-xl border-2 border-dashed transition-colors cursor-pointer p-10 text-center
         ${dragging
           ? "border-amber-500/50 bg-amber-500/5"
-          : "border-surface-border hover:border-white/15 hover:bg-white/[0.02]"
+          : "border-surface-border hover:border-tint/15 hover:bg-tint/[0.02]"
         }
         ${uploading ? "pointer-events-none opacity-60" : ""}
       `}
@@ -38,14 +38,14 @@ export function UploadZone({ uploading, onFiles }: Props) {
 
       {uploading ? (
         <>
-          <i className="ti ti-loader-2 text-2xl text-amber-400 animate-spin block mb-3" />
-          <p className="text-white/40 text-sm">Uploading…</p>
+          <i className="ti ti-loader-2 text-2xl text-accent-fg animate-spin block mb-3" />
+          <p className="text-fg-muted text-sm">Uploading…</p>
         </>
       ) : (
         <>
-          <i className={`ti ti-cloud-upload text-2xl block mb-3 transition-colors ${dragging ? "text-amber-400" : "text-white/15"}`} />
-          <p className="text-white/40 text-sm">Drop files here or click to upload</p>
-          <p className="text-white/20 text-xs mt-1">PDF · TXT · DOCX</p>
+          <i className={`ti ti-cloud-upload text-2xl block mb-3 transition-colors ${dragging ? "text-accent-fg" : "text-fg-subtle"}`} />
+          <p className="text-fg-muted text-sm">Drop files here or click to upload</p>
+          <p className="text-fg-subtle text-xs mt-1">PDF · TXT · DOCX</p>
         </>
       )}
     </div>

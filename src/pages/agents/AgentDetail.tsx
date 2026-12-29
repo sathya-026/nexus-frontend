@@ -1,9 +1,11 @@
 // src/pages/agents/AgentDetail.tsx
+import { Button } from "../../components/ui/Button";
 import { useState } from "react";
 import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { useAgent } from "../../hooks/useAgents";
 import { useRole } from "../../hooks/useRole";
 import { Settings } from "./tabs/Settings";
+import { PageContainer } from "../../components/layout/PageContainer";
 
 export function AgentDetail() {
   const { id } = useParams<{ id: string }>();
@@ -14,10 +16,10 @@ export function AgentDetail() {
 
   if (isLoading) {
     return (
-      <div className="p-8 animate-pulse space-y-3">
-        <div className="h-4 bg-white/5 rounded w-32" />
-        <div className="h-3 bg-white/5 rounded w-20" />
-      </div>
+      <PageContainer className="animate-pulse space-y-3">
+        <div className="h-4 bg-tint/5 rounded w-32" />
+        <div className="h-3 bg-tint/5 rounded w-20" />
+      </PageContainer>
     );
   }
 
@@ -25,49 +27,49 @@ export function AgentDetail() {
 
 
   return (
-    <div className="flex flex-col min-h-full">
+    <PageContainer className="flex min-h-full flex-col">
 
       {/* ── Page header ─────────────────────────────────────────── */}
-      <div className="px-8 pt-8 border-b border-surface-border">
-        <button
+      <div className="border-b border-surface-border">
+        <Button variant="unstyled" size="none"
           onClick={() => navigate("/agents")}
-          className="flex items-center gap-2 text-white/25 hover:text-white/55
+          className="flex items-center gap-2 text-fg-subtle hover:text-fg-secondary
                      text-sm mb-5 transition-colors"
         >
           <i className="ti ti-arrow-left text-sm" aria-hidden="true" />
           Agents
-        </button>
+        </Button>
 
         <div className="mb-6 flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <h1 className="truncate text-xl font-medium text-white">{agent.name}</h1>
+            <h1 className="truncate text-xl font-medium text-fg">{agent.name}</h1>
             <span className={`shrink-0 text-[11px] px-2 py-0.5 rounded-full font-medium ${agent.isActive
-              ? "bg-emerald-500/10 text-emerald-400"
-              : "bg-white/5 text-white/25"
+              ? "bg-emerald-500/10 text-success-fg"
+              : "bg-tint/5 text-fg-subtle"
               }`}>
               {agent.isActive ? "Active" : "Inactive"}
             </span>
           </div>
           {canManageAgents && (
-            <button
+            <Button variant="unstyled" size="none"
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="flex shrink-0 items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-white/60 transition-colors hover:border-white/20 hover:bg-white/5 hover:text-white"
+              className="flex shrink-0 items-center gap-2 rounded-lg border border-tint/10 px-3 py-2 text-sm text-fg-secondary transition-colors hover:border-tint/20 hover:bg-tint/5 hover:text-fg"
             >
               <i className="ti ti-settings" aria-hidden="true" />
               <span className="hidden sm:inline">Settings</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
-      <div className="flex-1 px-5 py-6 sm:px-8">
+      <div className="flex-1 py-6">
         <Outlet context={{ agent }} />
       </div>
 
       {settingsOpen && canManageAgents && (
         <Settings agent={agent} onClose={() => setSettingsOpen(false)} />
       )}
-    </div>
+    </PageContainer>
   );
 }

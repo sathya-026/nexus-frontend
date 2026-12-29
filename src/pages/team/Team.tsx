@@ -12,6 +12,10 @@ import { useToast } from "../../hooks/useToast";
 import { teamApi } from "../../api/team";
 import type { TeamMember, AgentAccess } from "../../types";
 import { useRole } from "../../hooks/useRole";
+import { Button } from "../../components/ui/Button";
+import { Field, Input, Select } from "../../components/ui/Field";
+import { Modal } from "../../components/ui/Modal";
+import { PageContainer } from "../../components/layout/PageContainer";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -30,29 +34,8 @@ const ROLE_LABEL: Record<string, string> = {
 const ROLE_BADGE: Record<string, string> = {
   owner: "border-purple-500/40 bg-purple-500/10 text-purple-300",
   admin: "border-blue-500/40   bg-blue-500/10   text-blue-300",
-  member: "border-white/15      bg-white/5       text-gray-400",
+  member: "border-tint/15      bg-tint/5       text-fg-muted",
 };
-
-// Shared style tokens
-const inputCls =
-  "w-full bg-white/5 border border-white/10 text-gray-200 rounded-lg px-3 py-2 text-sm " +
-  "placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20";
-
-const btnGhost =
-  "px-4 py-2 text-sm text-gray-400 border border-white/10 rounded-lg " +
-  "hover:border-white/20 hover:text-gray-200 transition-colors";
-
-const btnPrimary =
-  "px-4 py-2 text-sm font-medium bg-white text-gray-900 rounded-lg " +
-  "hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
-
-const btnDanger =
-  "px-4 py-2 text-sm font-medium bg-red-500/10 text-red-400 border border-red-500/30 " +
-  "rounded-lg hover:bg-red-500/20 transition-colors disabled:opacity-50";
-
-const rowActionCls =
-  "text-xs text-gray-400 border border-white/10 px-3 py-1.5 rounded-md " +
-  "hover:text-gray-200 hover:border-white/20 transition-colors disabled:opacity-40";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -138,68 +121,68 @@ export default function Team() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <span className="text-sm text-gray-600">Loading team…</span>
-      </div>
+      <PageContainer className="flex h-64 items-center justify-center">
+        <span className="text-sm text-fg-muted">Loading team…</span>
+      </PageContainer>
     );
   }
 
   if (error) {
     return (
-      <div className="p-6">
-        <p className="text-sm text-red-400">Failed to load team members.</p>
-      </div>
+      <PageContainer>
+        <p className="text-sm text-danger-fg">Failed to load team members.</p>
+      </PageContainer>
     );
   }
 
   // ─── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="p-8">
+    <PageContainer>
 
       {/* ── Page header ───────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-white font-medium text-xl">Team</h1>
+          <h1 className="text-fg font-medium text-xl">Team</h1>
         </div>
 
         <div className="flex items-center gap-2">
           {canManageTeam && (
-            <button
+            <Button
+              variant="primary"
               onClick={() => setModal({ type: "invite" })}
-              className="bg-white text-gray-900 text-sm font-medium px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
             >
               Invite member
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-white/[0.08] overflow-hidden">
+      <div className="rounded-xl border border-tint/[0.08] overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-white/[0.03] border-b border-white/[0.06]">
-              <th className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">
+            <tr className="bg-tint/[0.03] border-b border-tint/[0.06]">
+              <th className="px-6 py-3.5 text-left text-xs font-medium text-fg-muted uppercase tracking-wide">
                 Email
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">
+              <th className="px-6 py-3.5 text-left text-xs font-medium text-fg-muted uppercase tracking-wide">
                 Role
               </th>
-              <th className="px-6 py-3.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wide">
+              <th className="px-6 py-3.5 text-left text-xs font-medium text-fg-muted uppercase tracking-wide">
                 Joined
               </th>
               {canManageTeam && <th className="px-6 py-3.5" />}
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.05]">
+          <tbody className="divide-y divide-tint/[0.05]">
             {members.map((m) => (
-              <tr key={m.id} className="hover:bg-white/[0.02] transition-colors">
+              <tr key={m.id} className="hover:bg-tint/[0.02] transition-colors">
 
-                <td className="px-6 py-4 text-gray-200">
+                <td className="px-6 py-4 text-fg-secondary">
                   {m.email}
                   {m.id === user?.id && (
-                    <span className="ml-2.5 text-[11px] font-medium text-gray-600 bg-white/5 border border-white/10 px-1.5 py-0.5 rounded">
+                    <span className="ml-2.5 text-[11px] font-medium text-fg-muted bg-tint/5 border border-tint/10 px-1.5 py-0.5 rounded">
                       you
                     </span>
                   )}
@@ -211,7 +194,7 @@ export default function Team() {
                   </span>
                 </td>
 
-                <td className="px-6 py-4 text-xs text-gray-500">
+                <td className="px-6 py-4 text-xs text-fg-muted">
                   {new Date(m.createdAt).toLocaleDateString("en-US", {
                     month: "short", day: "numeric", year: "numeric",
                   })}
@@ -221,13 +204,14 @@ export default function Team() {
                   <td className="px-6 py-4">
                     <div className="flex items-center justify-end gap-2">
                       {m.role === "member" && (
-                        <button className={rowActionCls} onClick={() => openEditAccess(m)}>
+                        <Button variant="secondary" size="sm" onClick={() => openEditAccess(m)}>
                           Access
-                        </button>
+                        </Button>
                       )}
                       {isOwner && m.role !== "owner" && m.id !== user?.id && (
-                        <button
-                          className={rowActionCls}
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           disabled={changeRoleMutation.isPending}
                           onClick={() =>
                             changeRoleMutation.mutate({
@@ -237,15 +221,16 @@ export default function Team() {
                           }
                         >
                           Make {m.role === "admin" ? "member" : "admin"}
-                        </button>
+                        </Button>
                       )}
                       {m.role !== "owner" && m.id !== user?.id && (
-                        <button
-                          className="text-xs text-red-400 border border-red-500/20 px-3 py-1.5 rounded-md hover:bg-red-500/10 hover:border-red-500/40 transition-colors"
+                        <Button
+                          variant="danger"
+                          size="sm"
                           onClick={() => setModal({ type: "confirm-remove", member: m })}
                         >
                           Remove
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </td>
@@ -258,141 +243,145 @@ export default function Team() {
 
       {/* ─── Invite modal ─────────────────────────────────────────────────── */}
       {modal.type === "invite" && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-4" onClick={close}>
-          <div className="bg-gray-950 border border-white/10 rounded-xl shadow-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-white mb-5">Invite member</h2>
+        <Modal
+          title="Invite member"
+          onClose={close}
+          locked={inviteMutation.isPending}
+          className="max-w-md"
+          footer={
+            <>
+              <Button variant="secondary" onClick={close} disabled={inviteMutation.isPending}>Cancel</Button>
+              <Button variant="primary" type="submit" form="team-invite-form" loading={inviteMutation.isPending}>
+                Send invite
+              </Button>
+            </>
+          }
+        >
+          <form id="team-invite-form" onSubmit={handleInvite} className="space-y-4">
+            <Field label="Email">
+              <Input
+                type="email"
+                value={invEmail}
+                onChange={(e) => setInvEmail(e.target.value)}
+                required autoFocus
+                placeholder="colleague@company.com"
+              />
+            </Field>
 
-            <form onSubmit={handleInvite} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Email</label>
-                <input
-                  type="email"
-                  value={invEmail}
-                  onChange={(e) => setInvEmail(e.target.value)}
-                  required autoFocus
-                  placeholder="colleague@company.com"
-                  className={inputCls}
-                />
+            <Field label="Role">
+              <Select
+                value={invRole}
+                onChange={(e) => setInvRole(e.target.value as "admin" | "member")}
+              >
+                {isOwner && <option value="admin">Admin — can manage agents and team</option>}
+                <option value="member">Member — can view and chat</option>
+              </Select>
+            </Field>
+
+            {invRole === "member" && (
+              <div className="space-y-2.5 pt-1">
+                <label className="flex items-center gap-2.5 text-sm text-fg-secondary cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={invFull}
+                    onChange={(e) => setInvFull(e.target.checked)}
+                    className="rounded border-tint/20 bg-tint/5"
+                  />
+                  Full access to all private agents
+                </label>
+                {!invFull && (
+                  <div className="ml-6 pl-3 border-l border-tint/10 space-y-2">
+                    <p className="text-xs text-fg-muted">Select accessible agents:</p>
+                    {agents.length === 0
+                      ? <p className="text-xs text-fg-subtle">No agents yet.</p>
+                      : agents.map((a) => (
+                        <label key={a.id} className="flex items-center gap-2 text-sm text-fg-secondary cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={invAgents.includes(a.id)}
+                            onChange={() => toggleAgent(a.id, invAgents, setInvAgents)}
+                            className="rounded border-tint/20 bg-tint/5"
+                          />
+                          {a.name}
+                        </label>
+                      ))}
+                  </div>
+                )}
               </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-gray-500 uppercase tracking-wide">Role</label>
-                <select
-                  value={invRole}
-                  onChange={(e) => setInvRole(e.target.value as "admin" | "member")}
-                  className={inputCls}
-                >
-                  {isOwner && <option value="admin">Admin — can manage agents and team</option>}
-                  <option value="member">Member — can view and chat</option>
-                </select>
-              </div>
-
-              {invRole === "member" && (
-                <div className="space-y-2.5 pt-1">
-                  <label className="flex items-center gap-2.5 text-sm text-gray-300 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={invFull}
-                      onChange={(e) => setInvFull(e.target.checked)}
-                      className="rounded border-white/20 bg-white/5"
-                    />
-                    Full access to all private agents
-                  </label>
-                  {!invFull && (
-                    <div className="ml-6 pl-3 border-l border-white/10 space-y-2">
-                      <p className="text-xs text-gray-600">Select accessible agents:</p>
-                      {agents.length === 0
-                        ? <p className="text-xs text-gray-700">No agents yet.</p>
-                        : agents.map((a) => (
-                          <label key={a.id} className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer select-none">
-                            <input
-                              type="checkbox"
-                              checked={invAgents.includes(a.id)}
-                              onChange={() => toggleAgent(a.id, invAgents, setInvAgents)}
-                              className="rounded border-white/20 bg-white/5"
-                            />
-                            {a.name}
-                          </label>
-                        ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 pt-4 border-t border-white/[0.06]">
-                <button type="button" className={btnGhost} onClick={close}>Cancel</button>
-                <button type="submit" disabled={inviteMutation.isPending} className={btnPrimary}>
-                  {inviteMutation.isPending ? "Sending…" : "Send invite"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            )}
+          </form>
+        </Modal>
       )}
 
       {/* ─── Edit access modal ────────────────────────────────────────────── */}
       {modal.type === "edit-access" && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-4" onClick={close}>
-          <div className="bg-gray-950 border border-white/10 rounded-xl shadow-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-white">Agent access</h2>
-            <p className="text-xs text-gray-500 mt-1 mb-5">{modal.member.email}</p>
-
-            <div className="space-y-2.5">
-              <label className="flex items-center gap-2.5 text-sm text-gray-300 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={accFull}
-                  onChange={(e) => setAccFull(e.target.checked)}
-                  className="rounded border-white/20 bg-white/5"
-                />
-                Full access to all private agents
-              </label>
-              {!accFull && (
-                <div className="ml-6 pl-3 border-l border-white/10 space-y-2">
-                  {agents.map((a) => (
-                    <label key={a.id} className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={accAgents.includes(a.id)}
-                        onChange={() => toggleAgent(a.id, accAgents, setAccAgents)}
-                        className="rounded border-white/20 bg-white/5"
-                      />
-                      {a.name}
-                    </label>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-5 mt-5 border-t border-white/[0.06]">
-              <button className={btnGhost} onClick={close}>Cancel</button>
-              <button disabled={updateAccessMutation.isPending} className={btnPrimary} onClick={handleUpdateAccess}>
-                {updateAccessMutation.isPending ? "Saving…" : "Save changes"}
-              </button>
-            </div>
+        <Modal
+          title="Agent access"
+          onClose={close}
+          locked={updateAccessMutation.isPending}
+          className="max-w-md"
+          footer={
+            <>
+              <Button variant="secondary" onClick={close} disabled={updateAccessMutation.isPending}>Cancel</Button>
+              <Button variant="primary" onClick={handleUpdateAccess} loading={updateAccessMutation.isPending}>
+                Save changes
+              </Button>
+            </>
+          }
+        >
+          <p className="mb-5 text-xs text-fg-muted">{modal.member.email}</p>
+          <div className="space-y-2.5">
+            <label className="flex items-center gap-2.5 text-sm text-fg-secondary cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={accFull}
+                onChange={(e) => setAccFull(e.target.checked)}
+                className="rounded border-tint/20 bg-tint/5"
+              />
+              Full access to all private agents
+            </label>
+            {!accFull && (
+              <div className="ml-6 pl-3 border-l border-tint/10 space-y-2">
+                {agents.map((a) => (
+                  <label key={a.id} className="flex items-center gap-2 text-sm text-fg-secondary cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={accAgents.includes(a.id)}
+                      onChange={() => toggleAgent(a.id, accAgents, setAccAgents)}
+                      className="rounded border-tint/20 bg-tint/5"
+                    />
+                    {a.name}
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
+        </Modal>
       )}
 
       {/* ─── Confirm remove modal ─────────────────────────────────────────── */}
       {modal.type === "confirm-remove" && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-4" onClick={close}>
-          <div className="bg-gray-950 border border-white/10 rounded-xl shadow-2xl w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-white mb-2">Remove member?</h2>
-            <p className="text-sm text-gray-400 leading-relaxed">
-              <span className="text-gray-200 font-medium">{modal.member.email}</span> will
-              lose access immediately. Active widget sessions will be revoked.
-            </p>
-            <div className="flex justify-end gap-2 pt-5 mt-5 border-t border-white/[0.06]">
-              <button className={btnGhost} onClick={close}>Cancel</button>
-              <button disabled={removeMutation.isPending} className={btnDanger} onClick={handleRemove}>
-                {removeMutation.isPending ? "Removing…" : "Remove member"}
-              </button>
-            </div>
-          </div>
-        </div>
+        <Modal
+          title="Remove member?"
+          onClose={close}
+          locked={removeMutation.isPending}
+          className="max-w-sm"
+          footer={
+            <>
+              <Button variant="secondary" onClick={close} disabled={removeMutation.isPending}>Cancel</Button>
+              <Button variant="danger" onClick={handleRemove} loading={removeMutation.isPending}>
+                Remove member
+              </Button>
+            </>
+          }
+        >
+          <p className="text-sm text-fg-muted leading-relaxed">
+            <span className="text-fg-secondary font-medium">{modal.member.email}</span> will
+            lose access immediately. Active widget sessions will be revoked.
+          </p>
+        </Modal>
       )}
 
-    </div>
+    </PageContainer>
   );
 }

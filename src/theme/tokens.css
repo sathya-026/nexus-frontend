@@ -1,0 +1,62 @@
+/* The --ui- prefix is deliberate: the chat widget reads --nx-*, which must not leak into it. */
+
+:root {
+  color-scheme: dark;
+  --ui-app: #0c0c18;
+  --ui-tint: #fff;
+  --ui-surface: #09090f;
+  --ui-surface-raised: #0f0f1a;
+  --ui-border: #1c1c2e;
+  --ui-line: rgb(255 255 255 / 0.08);
+  --ui-line-strong: rgb(255 255 255 / 0.2);
+  --ui-fill: rgb(255 255 255 / 0.05);
+  --ui-fill-hover: rgb(255 255 255 / 0.09);
+  --ui-fg: rgb(255 255 255 / 0.9);
+  --ui-fg-secondary: rgb(255 255 255 / 0.65);
+  --ui-fg-muted: rgb(255 255 255 / 0.45);
+  --ui-fg-subtle: rgb(255 255 255 / 0.3);
+  --ui-accent: #f59e0b;
+  --ui-accent-hover: #fbbf24;
+  --ui-accent-fg: #fbbf24;
+  --ui-accent-soft: rgb(245 158 11 / 0.1);
+  --ui-on-accent: #000;
+  --ui-danger: #dc2626;
+  --ui-danger-fg: #f87171;
+  --ui-danger-soft: rgb(239 68 68 / 0.1);
+  --ui-success-fg: #34d399;
+  --ui-success-soft: rgb(16 185 129 / 0.1);
+  --ui-overlay: rgb(0 0 0 / 0.65);
+  --ui-shadow: 0 8px 32px rgb(0 0 0 / 0.45);
+}
+
+/* Light values follow the chat widget */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ui-app: #f8f9fb;
+  --ui-tint: #000;
+  --ui-surface: #ffffff;
+  --ui-surface-raised: #ffffff;
+  --ui-border: #e6e6ee;
+  --ui-line: rgb(0 0 0 / 0.09);
+  --ui-line-strong: rgb(0 0 0 / 0.22);
+  --ui-fill: rgb(0 0 0 / 0.04);
+  --ui-fill-hover: rgb(0 0 0 / 0.07);
+  --ui-fg: #1f1f23;
+  --ui-fg-secondary: #45454f;
+  --ui-fg-muted: #6b6b76;
+  --ui-fg-subtle: #767682;
+  --ui-accent-hover: #e8920a;
+  --ui-accent-fg: #b45309;
+  --ui-accent-soft: rgb(245 158 11 / 0.14);
+  --ui-danger-fg: #b91c1c;
+  --ui-danger-soft: rgb(220 38 38 / 0.08);
+  --ui-success-fg: #047857;
+  --ui-success-soft: rgb(5 150 105 / 0.1);
+  --ui-overlay: rgb(15 15 26 / 0.4);
+  --ui-shadow: 0 8px 28px rgb(15 15 26 / 0.12);
+}
+
+body {
+  background: var(--ui-app);
+  color: var(--ui-fg);
+}

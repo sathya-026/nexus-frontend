@@ -1,4 +1,5 @@
 // src/components/UploadModal.tsx
+import { Button } from "../../components/ui/Button";
 import { useEffect, useRef, useState } from "react";
 
 interface PendingFile {
@@ -32,7 +33,7 @@ export function UploadModal({ files, onConfirm, onCancel }: Props) {
   return (
     /* Backdrop */
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-sm p-4"
       onClick={(e) => e.target === e.currentTarget && onCancel()}
     >
       {/* Panel */}
@@ -41,17 +42,17 @@ export function UploadModal({ files, onConfirm, onCancel }: Props) {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-surface-border shrink-0">
           <div>
-            <h3 className="text-white font-medium">Describe your files</h3>
-            <p className="text-white/30 text-xs mt-0.5">
+            <h3 className="text-fg font-medium">Describe your files</h3>
+            <p className="text-fg-subtle text-xs mt-0.5">
               Descriptions improve retrieval accuracy
             </p>
           </div>
-          <button
+          <Button variant="unstyled" size="none"
             onClick={onCancel}
-            className="p-1.5 text-white/20 hover:text-white/60 hover:bg-white/5 rounded-lg transition-colors"
+            className="p-1.5 text-fg-subtle hover:text-fg-secondary hover:bg-tint/5 rounded-lg transition-colors"
           >
             <i className="ti ti-x text-sm" />
-          </button>
+          </Button>
         </div>
 
         {/* File list — scrollable */}
@@ -60,9 +61,9 @@ export function UploadModal({ files, onConfirm, onCancel }: Props) {
             <div key={i} className="space-y-2">
               {/* File chip */}
               <div className="flex items-center gap-2">
-                <i className="ti ti-file text-white/20 text-sm shrink-0" />
-                <span className="text-white/60 text-sm truncate">{item.file.name}</span>
-                <span className="ml-auto text-white/20 text-xs shrink-0">
+                <i className="ti ti-file text-fg-subtle text-sm shrink-0" />
+                <span className="text-fg-secondary text-sm truncate">{item.file.name}</span>
+                <span className="ml-auto text-fg-subtle text-xs shrink-0">
                   {(item.file.size / 1024).toFixed(0)} KB
                 </span>
               </div>
@@ -75,7 +76,7 @@ export function UploadModal({ files, onConfirm, onCancel }: Props) {
                 value={item.description}
                 onChange={(e) => setDesc(i, e.target.value)}
                 className="w-full bg-surface-raised border border-surface-border rounded-lg
-                           px-3 py-2 text-sm text-white/80 placeholder:text-white/20
+                           px-3 py-2 text-sm text-fg placeholder:text-fg-subtle
                            focus:outline-none focus:border-amber-500/50 resize-none transition-colors"
               />
 
@@ -89,13 +90,13 @@ export function UploadModal({ files, onConfirm, onCancel }: Props) {
 
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-surface-border shrink-0">
-          <button
+          <Button variant="unstyled" size="none"
             onClick={onCancel}
-            className="px-4 py-2 text-sm text-white/40 hover:text-white/70 transition-colors"
+            className="px-4 py-2 text-sm text-fg-muted hover:text-fg-secondary transition-colors"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="unstyled" size="none"
             onClick={() => onConfirm(items)}
             disabled={!allFilled}
             className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400
@@ -104,7 +105,7 @@ export function UploadModal({ files, onConfirm, onCancel }: Props) {
           >
             <i className="ti ti-upload text-sm" />
             Upload {items.length} {items.length === 1 ? "file" : "files"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

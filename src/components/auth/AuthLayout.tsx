@@ -14,7 +14,7 @@ const FEATURES = [
 
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex font-sans bg-surface text-white">
+    <div className="min-h-screen flex font-sans bg-surface text-fg">
 
       {/* ── Left: brand panel ─────────────────────────────────────── */}
       <div className="hidden lg:flex lg:w-[45%] flex-col justify-between
@@ -29,26 +29,26 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 
         {/* Logo */}
         <div className="relative z-10">
-          <span className="font-display text-2xl font-light tracking-wide text-white/90">
+          <span className="font-display text-2xl font-light tracking-wide text-fg">
             Nexus
           </span>
         </div>
 
         {/* Hero copy */}
         <div className="relative z-10 space-y-8">
-          <h1 className="font-display text-[3.5rem] leading-[1.1] font-light text-white">
+          <h1 className="font-display text-[3.5rem] leading-[1.1] font-light text-fg">
             Agents that<br />
-            <em className="not-italic text-amber-400">work for you.</em>
+            <em className="not-italic text-accent-fg">work for you.</em>
           </h1>
-          <p className="text-white/40 text-sm leading-relaxed max-w-xs font-light">
+          <p className="text-fg-muted text-sm leading-relaxed max-w-xs font-light">
             Configure autonomous agents, embed them anywhere, and let them
             handle the conversations while you focus on building.
           </p>
 
           <ul className="space-y-3">
             {FEATURES.map((f) => (
-              <li key={f.label} className="flex items-center gap-3 text-sm text-white/50">
-                <span className="text-amber-400/70 text-xs">◆</span>
+              <li key={f.label} className="flex items-center gap-3 text-sm text-fg-secondary">
+                <span className="text-accent-fg text-xs">◆</span>
                 {f.label}
               </li>
             ))}
@@ -56,7 +56,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
 
         {/* Footer */}
-        <p className="relative z-10 text-white/20 text-xs">
+        <p className="relative z-10 text-fg-subtle text-xs">
           © {new Date().getFullYear()} Nexus
         </p>
       </div>
@@ -65,7 +65,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <div className="flex-1 flex items-center justify-center p-6 lg:p-16">
         <div className="w-full max-w-sm">
           {/* Mobile-only logo */}
-          <span className="lg:hidden block font-display text-xl font-light mb-10 text-white/90">
+          <span className="lg:hidden block font-display text-xl font-light mb-10 text-fg">
             Nexus
           </span>
           {children}

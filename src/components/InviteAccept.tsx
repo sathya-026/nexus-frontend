@@ -1,4 +1,5 @@
 // src/pages/InviteAccept.tsx
+import { Button } from "./ui/Button";
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { invitationsApi } from '../api/team';
@@ -19,20 +20,20 @@ const ERROR_COPY: Record<'invalid' | 'expired' | 'used', { title: string; body: 
 
 const ROLE_BADGE: Record<string, string> = {
   admin:  'border-blue-500/40 bg-blue-500/10 text-blue-300',
-  member: 'border-white/15 bg-white/5 text-gray-400',
+  member: 'border-tint/15 bg-tint/5 text-fg-muted',
 };
 
 const inputCls =
-  'w-full bg-white/5 border border-white/10 text-gray-200 rounded-lg px-3 py-2.5 text-sm ' +
-  'placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20';
+  'w-full bg-tint/5 border border-tint/10 text-fg rounded-lg px-3 py-2.5 text-sm ' +
+  'placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-tint/20 focus:border-tint/20';
 
 const btnPrimary =
-  'w-full px-4 py-2.5 text-sm font-medium bg-white text-gray-900 rounded-lg ' +
-  'hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+  'w-full px-4 py-2.5 text-sm font-medium bg-tint text-surface rounded-lg ' +
+  'hover:bg-tint/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 
 const btnGhost =
-  'inline-flex px-4 py-2 text-sm text-gray-300 border border-white/10 rounded-lg ' +
-  'hover:border-white/20 hover:text-white transition-colors';
+  'inline-flex px-4 py-2 text-sm text-fg-secondary border border-tint/10 rounded-lg ' +
+  'hover:border-tint/20 hover:text-fg transition-colors';
 
 // ─── Card shell — hoisted outside the component so its identity is stable
 // across re-renders. Password keystrokes trigger state updates on every
@@ -40,8 +41,8 @@ const btnGhost =
 
 function InviteCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#0a0a0f] px-4">
-      <div className="w-full max-w-md bg-white/[0.03] border border-white/10 rounded-2xl shadow-2xl p-8">
+    <div className="min-h-screen w-full flex items-center justify-center bg-app px-4">
+      <div className="w-full max-w-md bg-surface-raised border border-tint/10 rounded-2xl shadow-2xl p-8">
         {children}
       </div>
     </div>
@@ -97,8 +98,8 @@ export default function InviteAccept() {
     return (
       <InviteCard>
         <div className="flex flex-col items-center gap-3 py-6">
-          <div className="w-5 h-5 border-2 border-white/20 border-t-white/70 rounded-full animate-spin" />
-          <p className="text-sm text-gray-500">Validating your invitation…</p>
+          <div className="w-5 h-5 border-2 border-tint/20 border-t-tint/70 rounded-full animate-spin" />
+          <p className="text-sm text-fg-muted">Validating your invitation…</p>
         </div>
       </InviteCard>
     );
@@ -113,13 +114,13 @@ export default function InviteAccept() {
         <div className="flex flex-col items-center text-center gap-4 py-2">
           <div className="w-11 h-11 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="2" strokeLinecap="round" className="text-red-400">
+              strokeWidth="2" strokeLinecap="round" className="text-danger-fg">
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-white">{copy.title}</h2>
-            <p className="text-sm text-gray-500 mt-1.5 leading-relaxed">{copy.body}</p>
+            <h2 className="text-lg font-semibold text-fg">{copy.title}</h2>
+            <p className="text-sm text-fg-muted mt-1.5 leading-relaxed">{copy.body}</p>
           </div>
           <a href="/login" className={`${btnGhost} mt-2`}>Go to login</a>
         </div>
@@ -131,20 +132,20 @@ export default function InviteAccept() {
 
   return (
     <InviteCard>
-      <h2 className="text-xl font-semibold text-white">Join {info!.orgName}</h2>
+      <h2 className="text-xl font-semibold text-fg">Join {info!.orgName}</h2>
 
-      <p className="text-sm text-gray-400 mt-2 mb-6 leading-relaxed">
+      <p className="text-sm text-fg-muted mt-2 mb-6 leading-relaxed">
         You've been invited as{' '}
         <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${ROLE_BADGE[info!.role]}`}>
           {info!.role}
         </span>
         {' '}— set a password for{' '}
-        <span className="text-gray-200 font-medium">{info!.email}</span>.
+        <span className="text-fg-secondary font-medium">{info!.email}</span>.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label htmlFor="password" className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+          <label htmlFor="password" className="text-xs font-medium text-fg-muted uppercase tracking-wide">
             Password
           </label>
           <input
@@ -161,19 +162,19 @@ export default function InviteAccept() {
         </div>
 
         {formError && (
-          <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
+          <p className="text-sm text-danger-fg bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
             {formError}
           </p>
         )}
 
-        <button type="submit" disabled={submitting} className={btnPrimary}>
+        <Button variant="unstyled" size="none" type="submit" disabled={submitting} className={btnPrimary}>
           {submitting ? 'Creating account…' : 'Create account & join'}
-        </button>
+        </Button>
       </form>
 
-      <p className="text-sm text-gray-500 text-center mt-6">
+      <p className="text-sm text-fg-muted text-center mt-6">
         Already have an account?{' '}
-        <a href="/login" className="text-gray-300 hover:text-white font-medium transition-colors">
+        <a href="/login" className="text-fg-secondary hover:text-fg font-medium transition-colors">
           Log in instead
         </a>
       </p>
