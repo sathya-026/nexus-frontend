@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { MarkdownMessage } from "./MarkdownMessage";
 import type { ChatMessage, ChatPanelProps } from "./types";
 import styles from "./chat.css?inline";
+import { ThoughtProcess } from "./components/ThoughtProcess";
 
 const ICONS = {
   newChat: "M12 5v14M5 12h14",
@@ -36,9 +37,9 @@ function IconButton({ name, label, onClick, className = "" }: {
   );
 }
 
-function Message({ msg }: { msg: ChatMessage }) {
+function Message({ msg, active }: { msg: ChatMessage; active: boolean }) {
   const [copied, setCopied] = useState<boolean>(false);
-  if (!msg.content) return null;
+  if (!msg.content && !msg.thinking && !msg.steps?.length) return null;
   if (msg.role === "user") return <div className="nxc-user">{msg.content}</div>;
 
   const copy = async (): Promise<void> => {
@@ -49,8 +50,13 @@ function Message({ msg }: { msg: ChatMessage }) {
 
   return (
     <div className="nxc-assistant">
-      <div className="nxc-card"><MarkdownMessage content={msg.content} /></div>
-      <IconButton name={copied ? "check" : "copy"} label="Copy reply" onClick={copy} className="nxc-copy" />
+      {(active || msg.thinking || msg.steps?.length) && <ThoughtProcess msg={msg} active={active} />}
+      {msg.content && (
+        <>
+          <div className="nxc-card"><MarkdownMessage content={msg.content} /></div>
+          <IconButton name={copied ? "check" : "copy"} label="Copy reply" onClick={copy} className="nxc-copy" />
+        </>
+      )}
     </div>
   );
 }
@@ -70,7 +76,9 @@ export function ChatPanel({
   const isEmpty: boolean = messages.length === 0;
   const canSend: boolean = !!draft.trim() && !isLoading;
   const last: ChatMessage | undefined = messages[messages.length - 1];
-  const isThinking: boolean = isLoading && !(last?.role === "assistant" && last.content);
+  const hasActivity: boolean =
+    last?.role === "assistant" && !!(last.content || last.thinking || last.steps?.length);
+  const isThinking: boolean = isLoading && !hasActivity;
   const initial: string = agentName.charAt(0).toUpperCase();
 
   const scrollToBottom = (behavior: ScrollBehavior): void => {
@@ -151,7 +159,7 @@ export function ChatPanel({
       ) : (
         <div className="nxc-scroll" ref={scrollRef} onScroll={handleScroll}>
           <div className="nxc-column nxc-messages" aria-live="polite">
-            {messages.map((msg) => <Message key={msg.id} msg={msg} />)}
+            {messages.map((msg) => <Message key={msg.id} msg={msg} active={isLoading && msg.id === last?.id} />)}
             {isThinking && (
               <div className="nxc-card nxc-typing" aria-label={`${agentName} is typing`}>
                 <span /><span /><span />

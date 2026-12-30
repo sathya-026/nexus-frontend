@@ -1,6 +1,6 @@
 {
   "name": "@nameless26/widget",
-  "version": "0.1.72",
+  "version": "0.1.73",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.es.js",

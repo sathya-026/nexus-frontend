@@ -1,6 +1,6 @@
 // packages/widget/src/useChat.ts
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ChatError, ChatMessage, SseEvent, UseChatOptions } from "../types";
+import type { AgentStep, ChatError, ChatMessage, SseEvent, UseChatOptions } from "../types";
 
 
 async function* parseSseStream(
@@ -188,6 +188,18 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
                 ),
               );
               break;
+            case "thinking":
+              setMessages((prev) => prev.map((m) =>
+                m.id === assistantMsgId ? { ...m, thinking: (m.thinking ?? "") + event.content } : m));
+              break;
+            case "step": {
+              const step: AgentStep = { id: event.id, name: event.name, state: event.state };
+              setMessages((prev) => prev.map((m) =>
+                m.id === assistantMsgId
+                  ? { ...m, steps: [...(m.steps ?? []).filter((s) => s.id !== step.id), step] }
+                  : m));
+              break;
+            }
             case "done":
               break;
             case "error":

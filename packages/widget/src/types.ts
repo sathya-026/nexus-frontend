@@ -5,6 +5,8 @@ export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  thinking?: string;
+  steps?: AgentStep[];
 }
 
 export type ChatErrorCode =
@@ -35,14 +37,16 @@ export interface UseChatOptions {
 export type SseEvent =
   | { type: "start"; conversationId: string }
   | { type: "token"; content: string }
+  | { type: "thinking"; content: string }
+  | ({ type: "step" } & AgentStep)
   | { type: "done" }
   | {
-      type: "error";
-      message: string;
-      code?: ChatErrorCode;
-      retryable?: boolean;
-      requestId?: string;
-    };
+    type: "error";
+    message: string;
+    code?: ChatErrorCode;
+    retryable?: boolean;
+    requestId?: string;
+  };
 
 export interface NexusWidgetProps {
   agentId: string;
@@ -80,4 +84,10 @@ export interface AgentConfig {
   name: string;
   accessType: "public" | "private";
   widgetConfig: WidgetConfig;
+}
+
+export interface AgentStep {
+  id: string;
+  name: string;
+  state: "running" | "done" | "failed";
 }
