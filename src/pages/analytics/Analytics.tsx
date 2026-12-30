@@ -9,6 +9,7 @@ import { useAgents } from "../../hooks/useAgents";
 import { useAnalyticsSummary } from "../../hooks/useAnalytics";
 import type { DailyVolume } from "../../types";
 import { PageContainer } from "../../components/layout/PageContainer";
+import { AnalyticsChartSkeleton, AnalyticsStatSkeleton, Skeleton } from "../../components/ui/Skeleton";
 
 // ── Constants ───────────────────────────────────────────────────────────────
 
@@ -64,23 +65,6 @@ const CustomTooltip = ({
     </div>
   );
 };
-
-function SkeletonChart() {
-  return (
-    <div className="bg-surface-raised border border-surface-border rounded-xl p-5
-                    animate-pulse h-64" />
-  );
-}
-
-function SkeletonStat() {
-  return (
-    <div className="bg-surface-raised border border-surface-border rounded-xl p-5
-                    animate-pulse space-y-2">
-      <div className="h-3 bg-tint/5 rounded w-24" />
-      <div className="h-7 bg-tint/5 rounded w-16" />
-    </div>
-  );
-}
 
 function EmptyChart({ message }: { message: string }) {
   return (
@@ -147,17 +131,23 @@ export function Analytics() {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Agent picker */}
-          <select
-            value={resolvedAgentId}
-            onChange={(e) => setAgentId(e.target.value)}
-            className="min-w-0 max-w-full bg-surface-raised border border-surface-border text-fg-secondary
-                       text-sm rounded-lg px-3 py-2 focus:outline-none
-                       focus:border-amber-400/40 transition-colors cursor-pointer"
-          >
-            {agents.map((a) => (
-              <option key={a.id} value={a.id}>{a.name}</option>
-            ))}
-          </select>
+          {agentsLoading ? (
+            <div role="status" aria-label="Loading agents">
+              <Skeleton className="h-9 w-48 rounded-lg" />
+            </div>
+          ) : (
+            <select
+              value={resolvedAgentId}
+              onChange={(e) => setAgentId(e.target.value)}
+              className="w-48 min-w-0 max-w-full bg-surface-raised border border-surface-border text-fg-secondary
+                         text-sm rounded-lg px-3 py-2 focus:outline-none
+                         focus:border-amber-400/40 transition-colors cursor-pointer"
+            >
+              {agents.map((a) => (
+                <option key={a.id} value={a.id}>{a.name}</option>
+              ))}
+            </select>
+          )}
 
           {/* Range picker */}
           <div className="flex items-center bg-surface-raised border border-surface-border
@@ -186,9 +176,13 @@ export function Analytics() {
       )}
 
       {/* ── Stat cards ────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
+      <div
+        className="grid grid-cols-2 gap-4 mb-8 lg:grid-cols-3 xl:grid-cols-6"
+        role={isLoading ? "status" : undefined}
+        aria-label={isLoading ? "Loading analytics summary" : undefined}
+      >
         {isLoading ? (
-          [...Array(6)].map((_, i) => <SkeletonStat key={i} />)
+          [...Array(6)].map((_, i) => <AnalyticsStatSkeleton key={i} />)
         ) : summary ? (
           <>
             <StatCard
@@ -227,12 +221,12 @@ export function Analytics() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
 
         {/* Conversation volume */}
-        <div className="bg-surface-raised border border-surface-border rounded-xl p-5">
+        <div className="bg-surface-raised border border-surface-border rounded-xl p-5" aria-busy={isLoading}>
           <h2 className="text-fg-secondary text-xs font-medium uppercase tracking-wider mb-5">
             Conversation volume
           </h2>
           {isLoading ? (
-            <SkeletonChart />
+            <AnalyticsChartSkeleton />
           ) : chartData.length === 0 ? (
             <EmptyChart message="No data for this period" />
           ) : (
@@ -275,12 +269,12 @@ export function Analytics() {
         </div>
 
         {/* Daily token usage */}
-        <div className="bg-surface-raised border border-surface-border rounded-xl p-5">
+        <div className="bg-surface-raised border border-surface-border rounded-xl p-5" aria-busy={isLoading}>
           <h2 className="text-fg-secondary text-xs font-medium uppercase tracking-wider mb-5">
             Daily token usage
           </h2>
           {isLoading ? (
-            <SkeletonChart />
+            <AnalyticsChartSkeleton />
           ) : chartData.length === 0 ? (
             <EmptyChart message="No data for this period" />
           ) : (

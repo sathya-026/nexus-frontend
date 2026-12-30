@@ -5,6 +5,7 @@ import { useOutletContext } from "react-router-dom";
 import { useQuery }        from "@tanstack/react-query";
 import type { Agent }      from "../../../types";
 import { agentsApi }       from "../../../api/agents";
+import { EmbedCodeSkeleton } from "../../../components/ui/Skeleton";
 
 type Ctx = { agent: Agent };
 
@@ -49,12 +50,7 @@ export function EmbedCode() {
   });
 
   if (isLoading) {
-    return (
-      <div className="max-w-2xl space-y-3 animate-pulse">
-        <div className="h-32 bg-surface-raised border border-surface-border rounded-xl" />
-        <div className="h-32 bg-surface-raised border border-surface-border rounded-xl" />
-      </div>
-    );
+    return <EmbedCodeSkeleton />;
   }
 
   return (

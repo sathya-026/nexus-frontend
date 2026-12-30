@@ -18,6 +18,7 @@ import { toolSchemas, type ToolCreateFormData } from "../../../types/schemas";
 import { useToast } from "../../../hooks/useToast";
 import { useRole } from "../../../hooks/useRole";
 import { PublicAgentWarning } from "../../components/PublicAgentWarning";
+import { ToolListSkeleton } from "../../../components/ui/Skeleton";
 
 type Ctx = { agent: Agent };
 
@@ -357,7 +358,7 @@ export function ToolBuilder() {
   const assignedPlatformTools = assignedMcpTools.filter((tool) => tool.type === "mcp_internal");
   const assignedImportedTools = assignedMcpTools.filter((tool) => tool.type === "mcp_external");
   const serverNames = new Map(mcpServers.map((server) => [server.id, server.name]));
-  const isToolsLoading = isLoading || agentToolsLoading;
+  const isToolsLoading = isLoading || agentToolsLoading || mcpServersLoading;
   const hasTools = httpTools.length > 0 || assignedMcpTools.length > 0;
 
   const renderMcpTool = (tool: ToolView) => {
@@ -439,12 +440,7 @@ export function ToolBuilder() {
       )}
 
       {isToolsLoading ? (
-        <div className="space-y-2">
-          {[...Array(2)].map((_, i) => (
-            <div key={i} className="h-16 bg-surface-raised border border-surface-border
-                                    rounded-lg animate-pulse" />
-          ))}
-        </div>
+        <ToolListSkeleton />
       ) : agentToolsError ? (
         <p role="alert" className="rounded-lg border border-red-500/15 bg-red-500/[0.04] p-4 text-sm text-danger-fg">
           Could not load this agent’s assigned MCP tools.

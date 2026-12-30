@@ -28,6 +28,7 @@ import type {
 import type { SelectableMcpTool } from "../hooks/useMcp";
 import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
 import { PageContainer } from "../components/layout/PageContainer";
+import { McpServerListSkeleton, Skeleton, ToolListSkeleton } from "../components/ui/Skeleton";
 import { Button } from "../components/ui/Button";
 
 type HeaderEntry = { key: string; value: string };
@@ -650,7 +651,7 @@ function McpToolSelectionModal({
             </p>
           )}
           {isLoading ? (
-            <p className="py-12 text-center text-sm text-fg-muted">Loading available MCP tools…</p>
+            <ToolListSkeleton rows={5} />
           ) : loadError ? (
             <div role="alert" className="py-10 text-center">
               <p className="text-sm text-danger-fg">Could not load tools for selection.</p>
@@ -926,7 +927,14 @@ function ServerCard({
           {server.serverType === "internal" ? "Available platform tools" : "Active imported tools"}
         </h4>
         {isLoading ? (
-          <p className="text-xs text-fg-subtle">Loading tools…</p>
+          <div className="space-y-2" role="status" aria-label="Loading server tools">
+            {[0, 1].map((row) => (
+              <div key={row} className="flex items-center justify-between gap-3">
+                <Skeleton className="h-3 w-1/3" />
+                {agentId && <Skeleton className="h-3 w-24" />}
+              </div>
+            ))}
+          </div>
         ) : catalogError ? (
           <p role="alert" className="text-xs text-danger-fg">Could not load tools for this MCP server.</p>
         ) : catalog.length === 0 ? (
@@ -1127,7 +1135,9 @@ export function Mcp() {
               Agent for tool assignments
             </label>
             {agentsLoading ? (
-              <p className="text-sm text-fg-muted">Loading agents…</p>
+              <div role="status" aria-label="Loading agents">
+                <Skeleton className="h-10 w-full max-w-md rounded-lg" />
+              </div>
             ) : agentsError ? (
               <p role="alert" className="text-sm text-danger-fg">Could not load agents. Refresh and try again.</p>
             ) : agents.length === 0 ? (
@@ -1137,7 +1147,7 @@ export function Mcp() {
                 id="mcp-agent"
                 value={agentId}
                 onChange={(event) => setAgentId(event.target.value)}
-                className={`${fieldClass} max-w-md`}
+                className={`${fieldClass} w-full max-w-md`}
               >
                 <option value="">Select an agent…</option>
                 {agents.map((agent) => <option key={agent.id} value={agent.id}>{agent.name}</option>)}
@@ -1152,7 +1162,16 @@ export function Mcp() {
               className={`${buttonClass} flex shrink-0 items-center justify-center gap-2 bg-amber-400 text-on-accent hover:bg-amber-300`}
             >
               <i className="ti ti-list-check" aria-hidden="true" />
-              Choose tools{agentId ? ` · ${assignedMcpToolCount} assigned` : ""}
+              Choose tools
+              {agentId && (
+                <span>
+                  {" · "}
+                  {agentToolsLoading
+                    ? <Skeleton className="inline-block h-3 w-5 rounded-sm bg-on-accent/20 align-middle" />
+                    : assignedMcpToolCount}
+                  {" "}assigned
+                </span>
+              )}
             </Button>
           )}
         </div>
@@ -1178,8 +1197,6 @@ export function Mcp() {
       {agentId && agentToolsError && (
         <p role="alert" className="mb-4 text-sm text-danger-fg">Could not load the selected agent’s tool assignments.</p>
       )}
-      {agentId && agentToolsLoading && <p className="mb-4 text-xs text-fg-subtle">Loading agent assignments…</p>}
-
       {toolSelectionOpen && selectedAgent && (
         <McpToolSelectionModal
           key={agentId}
@@ -1192,7 +1209,7 @@ export function Mcp() {
       )}
 
       {isLoading ? (
-        <p className="text-sm text-fg-muted">Loading MCP servers…</p>
+        <McpServerListSkeleton role="status" aria-label="Loading MCP servers" />
       ) : error ? (
         <p role="alert" className="text-sm text-danger-fg">Could not load MCP servers. Check your session and try again.</p>
       ) : servers.length === 0 ? (

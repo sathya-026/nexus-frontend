@@ -10,6 +10,7 @@ import { Badge } from "../../components/ui/Badge";
 import { Card } from "../../components/ui/Card";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PageContainer } from "../../components/layout/PageContainer";
+import { AgentCardSkeleton, Skeleton } from "../../components/ui/Skeleton";
 
 // Simple relative time without a dependency
 function timeAgo(iso: string): string {
@@ -68,23 +69,6 @@ function AgentCard({ agent, onDelete }: { agent: Agent; onDelete: () => void }) 
   );
 }
 
-function SkeletonCard() {
-  return (
-    <div className="bg-surface-raised border border-surface-border rounded-xl p-5 animate-pulse">
-      <div className="flex justify-between mb-3">
-        <div className="h-4 bg-tint/5 rounded w-28" />
-        <div className="h-4 bg-tint/5 rounded-full w-14" />
-      </div>
-      <div className="h-3 bg-tint/5 rounded mb-1.5" />
-      <div className="h-3 bg-tint/5 rounded w-2/3 mb-4" />
-      <div className="flex justify-between pt-3 border-t border-surface-border">
-        <div className="h-3 bg-tint/5 rounded w-16" />
-        <div className="h-6 bg-tint/5 rounded-lg w-20" />
-      </div>
-    </div>
-  );
-}
-
 function EmptyState() {
   const navigate = useNavigate();
   return (
@@ -123,7 +107,9 @@ export function AgentList() {
       <div className="mb-8">
         <PageHeader
           title="Agents"
-          description={`${agents.length} agent${agents.length !== 1 ? "s" : ""} in your workspace`}
+          description={isLoading
+            ? <Skeleton className="h-4 w-44" />
+            : `${agents.length} agent${agents.length !== 1 ? "s" : ""} in your workspace`}
           actions={
             <Button variant="primary" onClick={() => navigate("/agents/new")}>
               <i className="ti ti-plus text-sm" aria-hidden="true" />
@@ -134,8 +120,8 @@ export function AgentList() {
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[...Array(3)].map((_, i) => <SkeletonCard key={i} />)}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading agents">
+          {[...Array(3)].map((_, i) => <AgentCardSkeleton key={i} />)}
         </div>
       ) : agents.length === 0 ? (
         <EmptyState />

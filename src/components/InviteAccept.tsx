@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { invitationsApi } from '../api/team';
 import { useAuth }        from '../auth/AuthContext';
 import type { InviteValidation } from '../types';
+import { Skeleton } from './ui/Skeleton';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -97,9 +98,18 @@ export default function InviteAccept() {
   if (pageState === 'loading') {
     return (
       <InviteCard>
-        <div className="flex flex-col items-center gap-3 py-6">
-          <div className="w-5 h-5 border-2 border-tint/20 border-t-tint/70 rounded-full animate-spin" />
-          <p className="text-sm text-fg-muted">Validating your invitation…</p>
+        <div className="space-y-5" role="status" aria-label="Validating invitation">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-56 max-w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+          </div>
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="mx-auto h-4 w-56 max-w-full" />
         </div>
       </InviteCard>
     );

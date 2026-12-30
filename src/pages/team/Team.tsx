@@ -16,6 +16,7 @@ import { Button } from "../../components/ui/Button";
 import { Field, Input, Select } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
 import { PageContainer } from "../../components/layout/PageContainer";
+import { Skeleton, TeamTableSkeleton } from "../../components/ui/Skeleton";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -121,8 +122,12 @@ export default function Team() {
 
   if (isLoading) {
     return (
-      <PageContainer className="flex h-64 items-center justify-center">
-        <span className="text-sm text-fg-muted">Loading team…</span>
+      <PageContainer>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <h1 className="text-xl font-medium text-fg">Team</h1>
+          {canManageTeam && <Skeleton className="h-9 w-32 rounded-lg" />}
+        </div>
+        <TeamTableSkeleton role="status" aria-label="Loading team members" />
       </PageContainer>
     );
   }

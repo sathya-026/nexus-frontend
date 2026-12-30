@@ -6,6 +6,7 @@ import { useAgent } from "../../hooks/useAgents";
 import { useRole } from "../../hooks/useRole";
 import { Settings } from "./tabs/Settings";
 import { PageContainer } from "../../components/layout/PageContainer";
+import { AgentDetailSkeleton } from "../../components/ui/Skeleton";
 
 export function AgentDetail() {
   const { id } = useParams<{ id: string }>();
@@ -15,12 +16,7 @@ export function AgentDetail() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   if (isLoading) {
-    return (
-      <PageContainer className="animate-pulse space-y-3">
-        <div className="h-4 bg-tint/5 rounded w-32" />
-        <div className="h-3 bg-tint/5 rounded w-20" />
-      </PageContainer>
-    );
+    return <AgentDetailSkeleton />;
   }
 
   if (!agent) return null;

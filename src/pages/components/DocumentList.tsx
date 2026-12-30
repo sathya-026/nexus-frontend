@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Document } from "../../types";
 import { DocumentActionsModal } from "./DocumentActionsModal";
 import { useRole } from "../../hooks/useRole";
+import { DocumentListSkeleton } from "../../components/ui/Skeleton";
 
 interface Props {
   documents: Document[];
@@ -24,13 +25,7 @@ export function DocumentList({ documents, isLoading, onDelete, onUpdateDescripti
   const { canEditDocuments } = useRole();
 
   if (isLoading) {
-    return (
-      <div className="space-y-2">
-        {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-16 bg-surface-raised border border-surface-border rounded-lg animate-pulse" />
-        ))}
-      </div>
-    );
+    return <DocumentListSkeleton />;
   }
 
   if (documents.length === 0) {

@@ -1,4 +1,5 @@
 import { Button } from "./ui/Button";
+import { ToolListSkeleton } from "./ui/Skeleton";
 import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { useToast } from "../hooks/useToast";
@@ -232,7 +233,7 @@ export function McpToolPickerModal({
             </p>
           )}
           {isLoading ? (
-            <p className="py-12 text-center text-sm text-fg-muted">Loading platform and imported MCP tools…</p>
+            <ToolListSkeleton rows={5} />
           ) : loadError ? (
             <div role="alert" className="py-10 text-center">
               <p className="text-sm text-danger-fg">Could not load MCP tools.</p>
