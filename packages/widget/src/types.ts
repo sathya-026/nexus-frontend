@@ -69,6 +69,9 @@ export interface ChatPanelProps {
   welcomeMessage: string;
   onSend: (text: string) => void;
   onRetry: () => void;
+  onStop: () => void;
+  canStop: boolean;
+  onEdit: (messageId: string, text: string) => void;
   onStartNewChat: () => void;
   onClose: () => void;
 }

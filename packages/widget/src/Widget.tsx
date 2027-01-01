@@ -41,7 +41,7 @@ export function NexusWidget({
   const { tokens } = useWidgetTheme(theme);
 
   // Conversation.
-  const { messages, isLoading, error, send, retry, startNewChat, cancel } = useChat({
+  const { messages, isLoading, error, send, retry, startNewChat, cancel, stop, canStop, editLast } = useChat({
     agentId,
     accessType: identity.agentConfig?.accessType,
     baseUrl,
@@ -163,6 +163,9 @@ export function NexusWidget({
                 primaryColor={primaryColor}
                 welcomeMessage={welcomeMessage}
                 onSend={send}
+                onStop={stop}
+                canStop={canStop}
+                onEdit={editLast}
                 onRetry={retry}
                 onStartNewChat={handleStartNewChat}
                 onClose={handleClose}

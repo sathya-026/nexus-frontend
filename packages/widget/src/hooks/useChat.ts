@@ -46,12 +46,18 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
   const [error, setError] = useState<ChatError | null>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
 
+  const [canStop, setCanStop] = useState<boolean>(false);
+
   const abortRef = useRef<AbortController | null>(null);
   const lastTurnRef = useRef<{
     text: string;
     userMsgId: string;
     assistantMsgId: string;
+    editLast: boolean;
   } | null>(null);
+  // Messages the server has not confirmed saving, mapped to whether each is an edit.
+  // Editing one of these must not replace the older message the server still has.
+  const unsavedRef = useRef<Map<string, boolean>>(new Map());
 
   const fetchHistory = useCallback(async () => {
     setError(null);
@@ -105,10 +111,28 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
   const cancel = useCallback(() => {
     abortRef.current?.abort();
     setIsLoading(false);
+    setCanStop(false);
   }, []);
 
+  /** Ask the server to stop. The open stream then finishes by itself. */
+  const stop = useCallback(async (): Promise<void> => {
+    if (!widgetToken) return;
+    setCanStop(false);
+    try {
+      const res = await fetch(`${agentCoreUrl}/chat/stop`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${widgetToken}` },
+        body: JSON.stringify({ agent_id: agentId, session_id: sessionId, access_type: accessType }),
+      });
+      if (res.status === 401 && onSessionExpired) onSessionExpired();
+      if (!res.ok) setCanStop(true);
+    } catch {
+      setCanStop(true); // let the visitor try again
+    }
+  }, [agentCoreUrl, agentId, sessionId, accessType, widgetToken, onSessionExpired]);
+
   const sendMessage = useCallback(
-    async (text: string, isRetry = false) => {
+    async (text: string, { isRetry = false, editId }: { isRetry?: boolean; editId?: string } = {}) => {
       if (!text.trim() || isLoading || !widgetToken) return;
 
       abortRef.current?.abort();
@@ -120,12 +144,18 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
       const turn = isRetry ? lastTurnRef.current : null;
       const userMsgId = turn?.userMsgId ?? `u_${Date.now()}`;
       const assistantMsgId = turn?.assistantMsgId ?? `a_${Date.now()}`;
+      // A retry of a message that never arrived is sent the way the first attempt was
+      const editLast: boolean = turn
+        ? !!unsavedRef.current.has(turn.userMsgId) && turn.editLast
+        : editId !== undefined && (unsavedRef.current.get(editId) ?? true);
       if (!isRetry) {
         lastTurnRef.current = {
           text: text.trim(),
           userMsgId,
           assistantMsgId,
+          editLast,
         };
+        unsavedRef.current.set(userMsgId, editLast);
       } else {
         setMessages((prev) =>
           prev.map((message) =>
@@ -137,10 +167,14 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
       }
 
       if (!isRetry) {
-        setMessages((prev) => [
-          ...prev,
-          { id: userMsgId, role: "user", content: text.trim() },
-        ]);
+        setMessages((prev) => {
+          // An edit replaces the old message and everything after it
+          const at = editId === undefined ? -1 : prev.findIndex((m) => m.id === editId);
+          return [
+            ...(at === -1 ? prev : prev.slice(0, at)),
+            { id: userMsgId, role: "user", content: text.trim() },
+          ];
+        });
       }
       setIsLoading(true);
       try {
@@ -156,6 +190,7 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
             message: text.trim(),
             session_id: sessionId,
             access_type: accessType,
+            edit_last: editLast,
           }),
         });
 
@@ -175,9 +210,14 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
         const reader = res.body.getReader();
 
         for await (const event of parseSseStream(reader, controller.signal)) {
+          // Anything past "start" means the message is saved, unless it was turned away
+          if (event.type !== "start" && !(event.type === "error" && (event.code as string) === "TURN_IN_PROGRESS")) {
+            unsavedRef.current.delete(userMsgId);
+          }
           switch (event.type) {
             case "start":
               setConversationId(event.conversationId);
+              setCanStop(true); // the turn exists now, so it can be stopped
               break;
             case "token":
               setMessages((prev) =>
@@ -220,6 +260,7 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
         });
       } finally {
         setIsLoading(false);
+        setCanStop(false);
       }
     },
     [agentCoreUrl, agentId, isLoading, sessionId, widgetToken, accessType, onSessionExpired],
@@ -229,14 +270,20 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
 
   const retry = useCallback(() => {
     const lastTurn = lastTurnRef.current;
-    if (lastTurn) void sendMessage(lastTurn.text, true);
+    if (lastTurn) void sendMessage(lastTurn.text, { isRetry: true });
   }, [sendMessage]);
+
+  const editLast = useCallback(
+    (messageId: string, text: string) => sendMessage(text, { editId: messageId }),
+    [sendMessage],
+  );
 
   const startNewChat = useCallback(() => {
     setMessages([]);
     setConversationId(null);
     setError(null);
     lastTurnRef.current = null;
+    unsavedRef.current.clear();
   }, []);
 
   return {
@@ -248,5 +295,8 @@ export function useChat({ agentId, accessType, sessionId, widgetToken, baseUrl: 
     retry,
     startNewChat,
     cancel,
+    stop,
+    canStop,
+    editLast,
   };
 }
